@@ -1,0 +1,20 @@
+# Dépendances et fichiers générés
+node_modules/
+_site/
+.cache/
+dist/
+
+# Secrets
+.env
+.env.local
+*.token
+
+# Archives et anciennes versions
+*.zip
+_ancienne-version-*/
+_backup-site-original-*/
+
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini

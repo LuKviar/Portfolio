@@ -1,0 +1,22 @@
+COMMENT AJOUTER VOS PHOTOS DE COIFFURES
+========================================
+
+Déposez simplement vos photos dans ce dossier "images" avec ces noms :
+
+  coiffure-1.jpg   (format portrait conseillé — grande vignette gauche)
+  coiffure-2.jpg
+  coiffure-3.jpg
+  coiffure-4.jpg
+  coiffure-5.jpg   (format portrait conseillé — grande vignette droite)
+  coiffure-6.jpg
+
+Le site les affichera automatiquement dans la galerie.
+Tant qu'une photo est absente, une vignette "Photo à venir" s'affiche à sa place.
+
+Conseils :
+- Format .jpg (ou renommez l'extension dans index.html si .png / .webp)
+- Taille conseillée : 1200 px de large maximum (pour un chargement rapide)
+- Pour ajouter plus de photos : dupliquez un bloc <figure class="gallery__item">
+  dans index.html, section "Galerie".
+
+Les légendes se modifient dans index.html (balises <figcaption>).

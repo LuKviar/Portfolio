@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Valentine's Pirate Casino Deluxe</title>
+    <style>
+        /* --- STYLE GLOBAL --- */
+        body {
+            margin: 0; height: 100vh; height: 100dvh; 
+            display: flex; justify-content: center; align-items: center;
+            background-color: #ffdde1;
+            background-image: linear-gradient(0deg, #ffdde1 0%, #ee9ca7 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; perspective: 1000px;
+            transition: background 1s ease; -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* --- BARRE D'OR FIXE (NOUVEAU) --- */
+        #top-bar {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(0,0,0,0.8); color: #ffd700;
+            padding: 10px; z-index: 10000; text-align: center;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold; font-size: 1.1em;
+            border-bottom: 2px solid #d4af37;
+            display: none; /* Caché tant qu'on n'est pas connecté */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .container {
+            width: 100%; height: 100%; display: flex;
+            justify-content: center; align-items: center;
+            transition: opacity 1s ease; padding: 20px;
+            box-sizing: border-box; position: relative; z-index: 10;
+        }
+
+        /* --- NAVIGATION JEUX (NOUVEAU) --- */
+        .game-nav {
+            display: flex; justify-content: center; gap: 10px;
+            margin-bottom: 15px; width: 100%;
+        }
+        .nav-btn {
+            background: rgba(0,0,0,0.5); color: #ccc; border: 1px solid #555;
+            padding: 8px 15px; border-radius: 20px; cursor: pointer;
+            font-weight: bold; flex: 1; max-width: 120px;
+            transition: all 0.3s;
+        }
+        .nav-btn.active {
+            background: #d4af37; color: #000; border-color: #fff;
+            box-shadow: 0 0 10px #d4af37; transform: scale(1.05);
+        }
+
+        /* --- ÉCRAN D'ACCUEIL --- */
+        #start-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            z-index: 9999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+        }
+        #start-btn {
+            padding: 15px 40px; font-size: 1.5em; background: #d6336c;
+            color: white; border: none; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 10px 20px rgba(214, 51, 108, 0.4); animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* --- CARTE VALENTINE --- */
+        .card {
+            background: rgba(255, 255, 255, 0.95); padding: 40px 20px;
+            border-radius: 25px; text-align: center; width: 100%; max-width: 380px; 
+            position: relative; transform-style: preserve-3d;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3); transition: transform 0.1s ease;
+        }
+        .heart {
+            font-size: 60px; margin-bottom: 20px; display: inline-block;
+            text-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            animation: heartbeat 2.2s infinite ease-in-out; 
+        }
+        @keyframes heartbeat {
+            0% { transform: translateZ(50px) scale(1); }
+            14% { transform: translateZ(50px) scale(1.3); }
+            28% { transform: translateZ(50px) scale(1); }
+            42% { transform: translateZ(50px) scale(1.15); }
+            70% { transform: translateZ(50px) scale(1); }
+        }
+        h1 { color: #d6336c; font-size: 1.8em; margin-bottom: 30px; transform: translateZ(30px); line-height: 1.2; }
+        .buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; min-height: 60px; transform: translateZ(40px); }
+        button {
+            padding: 12px 30px; font-size: 16px; border: none; border-radius: 50px;
+            cursor: pointer; font-weight: bold; transition: all 0.3s ease; position: relative; z-index: 10;
+        }
+        #btn-oui { background: linear-gradient(to right, #2ecc71, #27ae60); color: white; box-shadow: 0 10px 20px rgba(46, 204, 113, 0.3); }
+        #btn-oui:hover { transform: scale(1.1); }
+        #btn-non { 
+            background: linear-gradient(to right, #e74c3c, #c0392b); color: white; 
+            box-shadow: 0 10px 20px rgba(231, 76, 60, 0.3); transition: top 0.2s, left 0.2s; z-index: 99999; 
+        }
+        #success-msg {
+            display: none; margin-top: 30px; color: #d6336c; font-size: 1.4em;
+            font-weight: bold; transform: translateZ(60px);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { 0% { transform: translateZ(60px) scale(0); opacity: 0; } 100% { transform: translateZ(60px) scale(1); opacity: 1; } }
+
+        /* --- LOGIN FORM --- */
+        #login-form { display: none; margin-top: 20px; animation: popIn 0.5s; }
+        .login-inp { padding: 10px; border-radius: 10px; border: 2px solid #ee9ca7; margin-bottom: 10px; width: 80%; font-family: inherit; }
+        .login-btn { background: #d6336c; color: white; border: none; padding: 8px 20px; border-radius: 20px; cursor: pointer; margin: 5px; }
+        .login-btn.sec { background: #ee9ca7; font-size: 0.8em; }
+
+        /* --- ZONE DE JEUX PIRATE --- */
+        #pirate-zone {
+            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            flex-direction: column; justify-content: center; align-items: center;
+            color: #f5f5dc; font-family: 'Courier New', Courier, monospace;
+            opacity: 0; transition: opacity 1s ease; overflow: hidden;
+            padding-top: 50px; /* Espace pour la barre du haut */
+            box-sizing: border-box;
+        }
+        .ocean { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: 0; }
+        .wave {
+            background: rgba(255, 255, 255, 0.05); border-radius: 40%; width: 200vw; height: 200vw;
+            position: absolute; top: 70%; left: -50%; animation: drift 25s infinite linear; transform-origin: 50% 48%;
+        }
+        .wave.-two { animation: drift 35s infinite linear; opacity: 0.3; background: rgba(44, 62, 80, 0.8); top: 75%; left: -30%; }
+        .wave.-three { animation: drift 20s infinite linear; opacity: 0.2; background: rgba(20, 150, 180, 0.2); top: 65%; left: -10%; }
+        @keyframes drift { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .board {
+            background: rgba(0, 0, 0, 0.7); padding: 10px; border: 3px solid #d4af37; border-radius: 10px;
+            width: 95%; max-width: 700px; text-align: center; box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            box-sizing: border-box; position: relative; z-index: 10; backdrop-filter: blur(5px);
+            max-height: 85vh; overflow-y: auto; /* Ajusté pour la barre du haut */
+        }
+
+        /* --- STYLE ROULETTE --- */
+        .roulette-container { display: none; flex-direction: column; align-items: center; width: 100%; }
+        
+        .wheel-container {
+            width: 200px; height: 200px; position: relative; margin: 10px auto;
+            border-radius: 50%; border: 5px solid #d4af37; box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            overflow: hidden; background: #2c3e50;
+        }
+        .wheel {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: conic-gradient(
+                #e74c3c 0deg 9.7deg, #000 9.7deg 19.4deg, #e74c3c 19.4deg 29.1deg, #000 29.1deg 38.8deg,
+                #e74c3c 38.8deg 48.5deg, #000 48.5deg 58.2deg, #e74c3c 58.2deg 67.9deg, #000 67.9deg 77.6deg,
+                #e74c3c 77.6deg 87.3deg, #000 87.3deg 97deg, #e74c3c 97deg 106.7deg, #000 106.7deg 116.4deg,
+                #e74c3c 116.4deg 126.1deg, #000 126.1deg 135.8deg, #e74c3c 135.8deg 145.5deg, #000 145.5deg 155.2deg,
+                #e74c3c 155.2deg 164.9deg, #000 164.9deg 174.6deg, #27ae60 174.6deg 185deg, /* Le Zéro Vert */
+                #000 185deg 194.7deg, #e74c3c 194.7deg 204.4deg, #000 204.4deg 214.1deg, #e74c3c 214.1deg 223.8deg,
+                #000 223.8deg 233.5deg, #e74c3c 233.5deg 243.2deg, #000 243.2deg 252.9deg, #e74c3c 252.9deg 262.6deg,
+                #000 262.6deg 272.3deg, #e74c3c 272.3deg 282deg, #000 282deg 291.7deg, #e74c3c 291.7deg 301.4deg,
+                #000 301.4deg 311.1deg, #e74c3c 311.1deg 320.8deg, #000 320.8deg 330.5deg, #e74c3c 330.5deg 340.2deg,
+                #000 340.2deg 350deg, #e74c3c 350deg 360deg
+            );
+            transition: transform 3s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        .wheel-pointer {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent;
+            border-top: 20px solid #ffd700; z-index: 20;
+        }
+        .wheel-center {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 30px; height: 30px; background: #d4af37; border-radius: 50%;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.5); border: 2px solid #fff;
+        }
+        
+        .bet-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 10px;
+        }
+        .bet-btn {
+            padding: 10px; font-weight: bold; border-radius: 5px; border: 1px solid #fff;
+            cursor: pointer; color: white; text-transform: uppercase; font-size: 0.9em;
+        }
+        .btn-red { background: #c0392b; }
+        .btn-black { background: #2c3e50; }
+        .btn-green { background: #27ae60; grid-column: span 2; }
+        .btn-number { background: #d35400; grid-column: span 2; }
+
+        .last-result {
+            margin-top: 10px; font-size: 1.2em; font-weight: bold; color: #fff;
+            min-height: 1.5em; text-shadow: 0 0 10px #ffd700;
+        }
+
+        /* --- STYLE BLACKJACK --- */
+        #blackjack-container { display: flex; flex-direction: column; width: 100%; }
+        .pirate-title { color: #d4af37; text-shadow: 2px 2px #000; font-size: 1.3em; margin-bottom: 5px; text-transform: uppercase; }
+        .game-area { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+        .hand-area {
+            min-height: 100px; width: 100%; border: 1px dashed #8b4513; padding: 5px;
+            border-radius: 5px; background: rgba(0,0,0,0.3); display: flex; flex-direction: column;
+            align-items: center; box-sizing: border-box; position: relative;
+        }
+        .player-split-container { display: flex; width: 100%; justify-content: space-between; gap: 5px; }
+        .active-hand { border: 2px solid #2ecc71; background: rgba(46, 204, 113, 0.1); box-shadow: 0 0 10px #2ecc71; }
+        .active-indicator { position: absolute; top: -10px; right: -10px; font-size: 20px; animation: bounce 1s infinite; display: none; }
+        @keyframes bounce { 0%, 100% {transform: translateY(0);} 50% {transform: translateY(-5px);} }
+        .hand-area h3 { font-size: 0.9em; margin: 2px 0; color: #ccc; }
+        @keyframes flyIn { 0% { transform: translateY(-200px) scale(0.5); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+        .playing-card {
+            background: white; color: black; width: 35px; height: 52px; display: inline-flex;
+            justify-content: center; align-items: center; border-radius: 4px; margin: 2px;
+            font-weight: bold; font-size: 12px; box-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            border: 1px solid #ccc; animation: flyIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .red-card { color: red; }
+        .controls { margin-top: 5px; padding-top: 5px; border-top: 1px solid #d4af37; display: flex; flex-direction: column; gap: 5px; }
+        .bet-row, .action-row { display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; }
+        .bet-input { background: #f5f5dc; border: 2px solid #8b4513; padding: 8px; font-family: inherit; font-weight: bold; width: 70px; text-align: center; font-size: 1em; }
+        .pirate-btn {
+            background: #8b4513; color: #d4af37; border: 2px solid #d4af37; padding: 8px 8px;
+            cursor: pointer; text-transform: uppercase; font-weight: bold; font-size: 0.75em; 
+            font-family: 'Courier New', Courier, monospace; flex: 1 1 auto; min-width: 60px;
+        }
+        .pirate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .special-btn { background: #d4af37; color: #2c3e50; border-color: #fff; }
+        .msg-common { margin-top: 5px; font-size: 0.9em; min-height: 1.2em; color: #fff; text-shadow: 1px 1px 2px black; }
+
+        @media (min-width: 768px) {
+            .playing-card { width: 60px; height: 90px; font-size: 20px; margin: 5px; }
+            .board { padding: 20px; width: 80%; }
+            .hand-area { min-height: 140px; padding: 10px; }
+            .pirate-btn { padding: 10px 20px; font-size: 1em; }
+            h1 { font-size: 2.2em; }
+            .card { max-width: 380px; }
+            .game-area { flex-direction: row; justify-content: space-between; }
+            .player-split-container { width: 48%; }
+            .hand-area { width: 100%; }
+            #dealer-area-container { width: 48%; }
+            
+            /* Roulette Desktop */
+            .wheel-container { width: 300px; height: 300px; }
+            .bet-grid { grid-template-columns: 1fr 1fr 1fr 1fr; }
+            .btn-green { grid-column: span 4; }
+            .btn-number { grid-column: span 4; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="top-bar">
+        💰 Trésor: <span id="global-wallet">...</span>
+    </div>
+
+    <div id="start-overlay">
+        <div style="font-size: 60px; margin-bottom: 20px;">💌</div>
+        <p style="font-size: 1.2em; color: #555; margin-bottom: 30px;">Une surprise t'attend...</p>
+        <button id="start-btn">Ouvrir la lettre</button>
+    </div>
+
+    <div class="container" id="valentine-container">
+        <div class="card" id="card">
+            <div class="heart">💖</div>
+            <h1>Veux-tu être ma valentine ?</h1>
+            
+            <div class="buttons">
+                <button id="btn-oui">OUI !</button>
+                <button id="btn-non">Non</button>
+            </div>
+
+            <div id="login-form">
+                <h3 style="color:#d6336c; margin-bottom:15px;">Identifie-toi Capitaine ❤️</h3>
+                <input type="text" id="inp-user" placeholder="Pseudo" class="login-inp">
+                <input type="password" id="inp-pass" placeholder="Mot de passe secret" class="login-inp">
+                <br>
+                <div style="display:flex; justify-content:center; gap:10px;">
+                    <button id="btn-login-action" class="login-btn">Entrer</button>
+                    <button id="btn-register-action" class="login-btn sec">Créer compte</button>
+                </div>
+                <div id="login-error" style="font-size:0.8em; margin-top:5px; font-weight: bold;"></div>
+            </div>
+
+            <div id="success-msg">Parfait !! <br> <span style="font-size:0.6em; color:#333">Place au jeu...</span></div>
+        </div>
+    </div>
+
+    <div id="pirate-zone">
+        <div class="ocean">
+            <div class="wave"></div>
+            <div class="wave -two"></div>
+            <div class="wave -three"></div>
+        </div>
+
+        <div class="board">
+            <div class="game-nav">
+                <button class="nav-btn active" onclick="switchGame('blackjack')">🃏 BlackJack</button>
+                <button class="nav-btn" onclick="switchGame('roulette')">🎡 Roulette</button>
+            </div>
+
+            <div id="blackjack-container">
+                <div class="pirate-title">☠️ Pirate BlackJack ☠️</div>
+                
+                <div class="game-area">
+                    <div id="dealer-area-container" style="width:100%; margin-bottom: 5px;">
+                        <div class="hand-area">
+                            <h3>Croupier</h3>
+                            <div id="dealer-cards"></div>
+                            <div id="dealer-score">Score: ?</div>
+                        </div>
+                    </div>
+
+                    <div class="player-split-container">
+                        <div class="hand-area" id="hand-area-1">
+                            <div class="active-indicator" id="ind-1">✨</div>
+                            <h3 id="label-h1">Ma Valentine</h3>
+                            <div id="player-cards"></div>
+                            <div id="player-score">Score: 0</div>
+                        </div>
+
+                        <div class="hand-area" id="hand-area-2" style="display:none;">
+                            <div class="active-indicator" id="ind-2">✨</div>
+                            <h3>Main 2</h3>
+                            <div id="split-cards"></div>
+                            <div id="split-score">Score: 0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="msg-pirate" class="msg-common">Fais ta mise, moussaillon !</div>
+
+                <div class="controls">
+                    <div class="bet-row">
+                        <input type="number" id="bet-amount" class="bet-input" value="100" min="10">
+                        <button class="pirate-btn" id="btn-allin">Tapis !</button>
+                        <button class="pirate-btn special-btn" id="btn-deal">Jouer</button>
+                    </div>
+                    
+                    <div class="action-row">
+                        <button class="pirate-btn" id="btn-hit" disabled>Carte</button>
+                        <button class="pirate-btn" id="btn-stand" disabled>Rester</button>
+                        <button class="pirate-btn" id="btn-double" disabled>Doubler</button>
+                        <button class="pirate-btn" id="btn-split" disabled style="background:#6c5ce7; border-color:#a29bfe; color:white;">Split molle</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="roulette-container" class="roulette-container">
+                <div class="pirate-title">🎡 Roulette Pirate 🎡</div>
+                
+                <div class="wheel-container">
+                    <div class="wheel-pointer"></div>
+                    <div class="wheel" id="wheel"></div>
+                    <div class="wheel-center"></div>
+                </div>
+
+                <div id="roulette-result" class="last-result">Fais tourner !</div>
+
+                <div class="controls" style="width: 100%;">
+                    <div class="bet-row">
+                        <input type="number" id="roulette-bet-amount" class="bet-input" value="100" min="10">
+                        <span style="color:white; font-size:0.8em; align-self:center;">Mise</span>
+                    </div>
+
+                    <div class="bet-grid">
+                        <button class="bet-btn btn-red" onclick="playRoulette('red')">🔴 ROUGE (x2)</button>
+                        <button class="bet-btn btn-black" onclick="playRoulette('black')">⚫ NOIR (x2)</button>
+                        <button class="bet-btn btn-green" onclick="playRoulette('green')">🟢 ZÉRO (x14)</button>
+                        <div class="bet-btn btn-number" style="display:flex; justify-content:center; gap:5px; align-items:center; cursor:default;">
+                            <span>Chiffre (x36):</span>
+                            <input type="number" id="bet-number-input" style="width:40px; text-align:center;" min="0" max="36">
+                            <button class="pirate-btn" style="min-width:40px;" onclick="playRoulette('number')">Go</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="pirate-btn special-btn" id="btn-loan" style="display:none; margin-top:10px; width:100%">Demander un prêt (❤️)</button>
+
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const container = document.getElementById('valentine-container');
+        const btnNon = document.getElementById('btn-non');
+        const btnOui = document.getElementById('btn-oui');
+        const successMsg = document.getElementById('success-msg');
+        const title = document.querySelector('h1');
+        const heart = document.querySelector('.heart');
+        const startOverlay = document.getElementById('start-overlay');
+        const startBtn = document.getElementById('start-btn');
+        const topBar = document.getElementById('top-bar');
+
+        // --- GESTION DES ONGLETS JEUX ---
+        function switchGame(game) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('blackjack-container').style.display = 'none';
+            document.getElementById('roulette-container').style.display = 'none';
+            
+            if(game === 'blackjack') {
+                document.getElementById('blackjack-container').style.display = 'flex';
+                document.querySelectorAll('.nav-btn')[0].classList.add('active');
+            } else {
+                document.getElementById('roulette-container').style.display = 'flex';
+                document.querySelectorAll('.nav-btn')[1].classList.add('active');
+            }
+        }
+
+        // --- API & CONNEXION ---
+        async function apiCall(action, data = {}) {
+            data.action = action;
+            try {
+                const req = await fetch('/.netlify/functions/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await req.json();
+            } catch(e) { console.error(e); return { success: false, message: "Erreur réseau" }; }
+        }
+
+        async function saveWalletToDB() {
+            // Sauvegarde le wallet actuel dans la base de données
+            await apiCall('update_wallet', { amount: wallet });
+        }
+
+        // --- GESTION GYROSCOPE & SOURIS ---
+        startBtn.addEventListener('click', () => {
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission()
+                    .then(response => { if (response === 'granted') window.addEventListener('deviceorientation', handleOrientation); })
+                    .catch(console.error);
+            } else { window.addEventListener('deviceorientation', handleOrientation); }
+            startOverlay.style.transition = "opacity 0.5s ease"; startOverlay.style.opacity = "0";
+            setTimeout(() => startOverlay.style.display = "none", 500);
+        });
+
+        function handleOrientation(event) {
+            let x = event.gamma; let y = event.beta;
+            if (!x && !y) return;
+            if (y > 90) y = 90; if (y < -90) y = -90;
+            card.style.transform = `rotateY(${Math.min(Math.max(x/2, -30), 30)}deg) rotateX(${-Math.min(Math.max((y-45)/2, -30), 30)}deg)`;
+        }
+        container.addEventListener('mousemove', (e) => {
+            let xAxis = (window.innerWidth / 2 - e.clientX) / 15;
+            let yAxis = (window.innerHeight / 2 - e.clientY) / 15;
+            card.style.transform = `rotateY(${Math.min(Math.max(xAxis, -20), 20)}deg) rotateX(${Math.min(Math.max(yAxis, -20), 20)}deg)`;
+        });
+        
+        // --- BOUTON NON (Fuite) ---
+        let runawayStarted = false;
+        function teleportButton() {
+            if (btnNon.parentNode !== document.body) document.body.appendChild(btnNon);
+            const x = Math.random() * (window.innerWidth - btnNon.offsetWidth - 20);
+            const y = Math.random() * (window.innerHeight - btnNon.offsetHeight - 20);
+            btnNon.style.position = 'fixed'; btnNon.style.left = `${x}px`; btnNon.style.top = `${y}px`;
+        }
+        document.addEventListener('mousemove', (e) => {
+            if(successMsg.style.display === 'block' || !runawayStarted) return;
+            const btnRect = btnNon.getBoundingClientRect();
+            const distance = Math.sqrt(Math.pow(e.clientX - (btnRect.left + btnRect.width/2), 2) + Math.pow(e.clientY - (btnRect.top + btnRect.height/2), 2));
+            if (distance < 150) btnNon.style.transform = `scale(${Math.min(1, Math.max(0.6, distance/150))})`;
+            if (distance < 60) teleportButton();
+        });
+        const triggerRunaway = (e) => { e.preventDefault(); runawayStarted = true; teleportButton(); };
+        btnNon.addEventListener('touchstart', triggerRunaway); btnNon.addEventListener('click', triggerRunaway);
+
+        // --- TRANSITION ET LOGIN ---
+        btnOui.addEventListener('click', async () => {
+            document.querySelector('.buttons').style.display = 'none';
+            title.innerText = "Chargement...";
+            if(btnNon.parentNode === document.body) btnNon.style.display = 'none';
+
+            // Vérifie session
+            const check = await apiCall('check_session');
+            
+            if (check.logged_in) {
+                wallet = check.wallet; // Récupère l'or de la DB
+                launchGameSequence();
+            } else {
+                title.innerText = "Une dernière étape...";
+                heart.style.transform = "translateZ(80px) scale(1.1)";
+                document.getElementById('login-form').style.display = 'block';
+            }
+        });
+
+        async function handleAuth(isRegister) {
+            const u = document.getElementById('inp-user').value;
+            const p = document.getElementById('inp-pass').value;
+            const err = document.getElementById('login-error');
+            
+            if(!u || !p) { err.innerText = "Remplis tout !"; err.style.color = "red"; return; }
+            err.innerText = "Vérification...";
+            
+            const res = await apiCall(isRegister ? 'register' : 'login', { username: u, password: p });
+
+            if(res.success) {
+                if(isRegister) {
+                    err.style.color = "green"; err.innerText = res.message;
+                } else {
+                    wallet = res.wallet; // Récupère l'or à la connexion
+                    document.getElementById('login-form').style.display = 'none';
+                    launchGameSequence();
+                }
+            } else {
+                err.style.color = "red"; err.innerText = res.message;
+            }
+        }
+        document.getElementById('btn-login-action').addEventListener('click', () => handleAuth(false));
+        document.getElementById('btn-register-action').addEventListener('click', () => handleAuth(true));
+
+        function launchGameSequence() {
+            title.style.display = 'none'; successMsg.style.display = 'block';
+            heart.style.transform = "translateZ(80px) scale(1.5)"; createConfetti();
+            updateScores(); // Affiche le wallet chargé
+            topBar.style.display = 'block'; // Affiche la barre d'or
+            updateGlobalWallet();
+
+            setTimeout(() => {
+                document.body.style.background = "#2c3e50"; 
+                document.body.style.backgroundImage = "radial-gradient(circle at center, #2c3e50 0%, #000000 100%)";
+                container.style.opacity = '0';
+                setTimeout(() => {
+                    container.style.display = 'none';
+                    const pirateZone = document.getElementById('pirate-zone');
+                    pirateZone.style.display = 'flex';
+                    setTimeout(() => { pirateZone.style.opacity = '1'; }, 100);
+                }, 1000);
+            }, 2000);
+        }
+
+        function createConfetti() {
+            const emojis = ['❤️', '🌹', '☠️', '💰'];
+            const style = document.createElement('style');
+            style.innerHTML = `@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }`;
+            document.head.appendChild(style);
+            for(let i=0; i<30; i++) {
+                setTimeout(() => {
+                    const c = document.createElement('div');
+                    c.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                    c.style.position = 'fixed'; c.style.left = Math.random() * 100 + 'vw';
+                    c.style.top = '-50px'; c.style.fontSize = '30px'; c.style.zIndex = '1000';
+                    c.style.animation = `fall ${Math.random() * 2 + 3}s linear`;
+                    document.body.appendChild(c); setTimeout(() => c.remove(), 5000);
+                }, i * 100);
+            }
+        }
+
+        // --- GLOBAL VARIABLES & HELPERS ---
+        let wallet = 1000;
+        const globalWalletSpan = document.getElementById('global-wallet');
+        const btnLoan = document.getElementById('btn-loan');
+
+        function updateGlobalWallet() {
+            globalWalletSpan.innerText = wallet;
+            if(wallet <= 0) btnLoan.style.display = 'block';
+        }
+
+        btnLoan.addEventListener('click', () => {
+            wallet = 500; updateGlobalWallet();
+            btnLoan.style.display = 'none'; 
+            msgPirate.innerText = "Le Capitaine t'offre 500 pièces d'or ! ❤️";
+            document.getElementById('roulette-result').innerText = "Trésor renfloué !";
+            saveWalletToDB();
+            createConfetti();
+        });
+
+        // ==========================================
+        // --- LOGIQUE ROULETTE PIRATE ---
+        // ==========================================
+        let isSpinning = false;
+        const wheel = document.getElementById('wheel');
+        const rouletteResult = document.getElementById('roulette-result');
+        const rouletteInput = document.getElementById('roulette-bet-amount');
+
+        // Ordre réel des numéros sur une roulette européenne (0 en haut)
+        const wheelNumbers = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+        const redNumbers = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
+
+        function playRoulette(betType) {
+            if(isSpinning) return;
+            const betAmount = parseInt(rouletteInput.value);
+            
+            // Validations
+            if(isNaN(betAmount) || betAmount <= 0) { rouletteResult.innerText = "Mise incorrecte !"; return; }
+            if(betAmount > wallet) { rouletteResult.innerText = "Pas assez d'or !"; return; }
+            
+            let specificNumber = null;
+            if(betType === 'number') {
+                specificNumber = parseInt(document.getElementById('bet-number-input').value);
+                if(isNaN(specificNumber) || specificNumber < 0 || specificNumber > 36) {
+                    rouletteResult.innerText = "Choisis un chiffre entre 0 et 36"; return;
+                }
+            }
+
+            // Démarrage
+            wallet -= betAmount;
+            updateGlobalWallet();
+            isSpinning = true;
+            rouletteResult.innerText = "Rien ne va plus...";
+
+            // Calcul du résultat à l'avance
+            const randomIndex = Math.floor(Math.random() * wheelNumbers.length);
+            const winningNumber = wheelNumbers[randomIndex];
+            
+            // Calcul de l'angle : 
+            // Chaque portion fait 360 / 37 = 9.72 degrés.
+            // On ajoute beaucoup de tours (ex: 5 tours = 1800deg) + l'angle du chiffre
+            const segmentAngle = 360 / 37;
+            // Note: index 0 (chiffre 0) est à 0deg. Mais la rotation CSS tourne dans le sens horaire.
+            // Pour afficher l'index X en haut, il faut tourner de - (index * angle).
+            const stopAngle = 1800 + (360 - (randomIndex * segmentAngle)); 
+
+            wheel.style.transform = `rotate(${stopAngle}deg)`;
+
+            // Fin de la rotation (après 3s)
+            setTimeout(() => {
+                isSpinning = false;
+                // Remise à zéro propre de la rotation (optionnel mais mieux pour enchainer)
+                wheel.style.transition = 'none';
+                wheel.style.transform = `rotate(${360 - (randomIndex * segmentAngle)}deg)`;
+                setTimeout(() => { wheel.style.transition = 'transform 3s cubic-bezier(0.25, 0.1, 0.25, 1)'; }, 50);
+
+                // Analyse gain
+                let win = 0;
+                let isRed = redNumbers.includes(winningNumber);
+                let colorIcon = winningNumber === 0 ? '🟢' : (isRed ? '🔴' : '⚫');
+
+                if (betType === 'red' && isRed) win = betAmount * 2;
+                else if (betType === 'black' && !isRed && winningNumber !== 0) win = betAmount * 2;
+                else if (betType === 'green' && winningNumber === 0) win = betAmount * 14; // Bonus pirate
+                else if (betType === 'number' && winningNumber === specificNumber) win = betAmount * 36;
+
+                if (win > 0) {
+                    wallet += win;
+                    rouletteResult.innerHTML = `${colorIcon} ${winningNumber} : GAGNÉ ! (+${win})`;
+                    createConfetti();
+                } else {
+                    rouletteResult.innerHTML = `${colorIcon} ${winningNumber} : Perdu...`;
+                }
+
+                updateGlobalWallet();
+                saveWalletToDB();
+                
+            }, 3000);
+        }
+
+        // ==========================================
+        // --- LOGIQUE BLACKJACK PIRATE (Existante) ---
+        // ==========================================
+        let deck = [], dealerHand = [], hand1 = [], hand2 = [];
+        let isSplitMode = false, currentHandIndex = 1; 
+        let currentBet = 0, gameOver = true;
+        const suits = ['♠', '♥', '♦', '♣'];
+        const values = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+
+        // UI Elements Blackjack
+        const dealerCardsDiv = document.getElementById('dealer-cards');
+        const dealerScoreDiv = document.getElementById('dealer-score');
+        const playerCardsDiv = document.getElementById('player-cards');
+        const playerScoreDiv = document.getElementById('player-score');
+        const handArea1 = document.getElementById('hand-area-1');
+        const ind1 = document.getElementById('ind-1');
+        const labelH1 = document.getElementById('label-h1');
+        const splitCardsDiv = document.getElementById('split-cards');
+        const splitScoreDiv = document.getElementById('split-score');
+        const handArea2 = document.getElementById('hand-area-2');
+        const ind2 = document.getElementById('ind-2');
+        const msgPirate = document.getElementById('msg-pirate');
+        const betInput = document.getElementById('bet-amount');
+        const btnDeal = document.getElementById('btn-deal'), btnHit = document.getElementById('btn-hit');
+        const btnStand = document.getElementById('btn-stand'), btnDouble = document.getElementById('btn-double');
+        const btnSplit = document.getElementById('btn-split'), btnAllIn = document.getElementById('btn-allin');
+
+        function createDeck() {
+            deck = []; for (let s of suits) for (let v of values) deck.push({ suit: s, value: v });
+            for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+        }
+        function getCardValue(c) {
+            if (['J', 'Q', 'K'].includes(c.value)) return 10;
+            if (c.value === 'A') return 11;
+            return parseInt(c.value);
+        }
+        function calculateScore(hand) {
+            let score = 0, aces = 0;
+            for (let c of hand) { score += getCardValue(c); if (c.value === 'A') aces++; }
+            while (score > 21 && aces > 0) { score -= 10; aces--; }
+            return score;
+        }
+        function addCardToUI(c, container, hidden = false) {
+            const div = document.createElement('div');
+            if (hidden) {
+                div.className = 'playing-card'; div.style.background = '#8b4513'; div.style.color = '#d4af37'; div.innerText = '☠️'; div.id = 'hidden-card';
+            } else {
+                div.className = 'playing-card ' + (['♥', '♦'].includes(c.suit) ? 'red-card' : '');
+                div.innerText = c.value + c.suit;
+            }
+            container.appendChild(div);
+        }
+        function updateScores() {
+            playerScoreDiv.innerText = "Score: " + calculateScore(hand1);
+            if (isSplitMode) splitScoreDiv.innerText = "Score: " + calculateScore(hand2);
+            if (gameOver && currentHandIndex === 99) { 
+                dealerScoreDiv.innerText = "Score: " + calculateScore(dealerHand);
+                const hidden = document.getElementById('hidden-card');
+                if (hidden && dealerHand.length > 0) {
+                    hidden.remove(); const f = dealerHand[0];
+                    const div = document.createElement('div');
+                    div.className = 'playing-card ' + (['♥', '♦'].includes(f.suit) ? 'red-card' : '');
+                    div.innerText = f.value + f.suit; div.style.animation = "none";
+                    dealerCardsDiv.insertBefore(div, dealerCardsDiv.firstChild);
+                }
+            } else { dealerScoreDiv.innerText = "Score: ?"; }
+            updateGlobalWallet();
+        }
+        function highlightActiveHand() {
+            handArea1.classList.remove('active-hand'); handArea2.classList.remove('active-hand');
+            ind1.style.display = 'none'; ind2.style.display = 'none';
+            if (gameOver) return;
+            if (currentHandIndex === 1) { handArea1.classList.add('active-hand'); ind1.style.display = 'block'; }
+            else if (currentHandIndex === 2) { handArea2.classList.add('active-hand'); ind2.style.display = 'block'; }
+        }
+        function toggleButtons(playing) {
+            btnDeal.disabled = playing; btnAllIn.disabled = playing; betInput.disabled = playing;
+            btnHit.disabled = !playing; btnStand.disabled = !playing; btnDouble.disabled = !playing;
+            if (!playing) btnSplit.disabled = true;
+        }
+
+        btnAllIn.addEventListener('click', () => { betInput.value = wallet; });
+
+        btnDeal.addEventListener('click', () => {
+            const bet = parseInt(betInput.value);
+            if (isNaN(bet) || bet <= 0) { msgPirate.innerText = "Mise une vraie somme !"; return; }
+            if (bet > wallet) { msgPirate.innerText = "Pas assez d'or !"; return; }
+            
+            currentBet = bet; wallet -= currentBet; gameOver = false;
+            isSplitMode = false; currentHandIndex = 1;
+            hand1 = []; hand2 = []; dealerHand = []; createDeck();
+            
+            dealerCardsDiv.innerHTML = ''; playerCardsDiv.innerHTML = ''; splitCardsDiv.innerHTML = '';
+            handArea2.style.display = 'none'; labelH1.innerText = "Ma Valentine"; handArea1.style.width = "100%"; 
+
+            toggleButtons(true); updateGlobalWallet(); msgPirate.innerText = "Distribution..."; highlightActiveHand();
+
+            setTimeout(() => { const c = deck.pop(); hand1.push(c); addCardToUI(c, playerCardsDiv); updateScores(); }, 300);
+            setTimeout(() => { const c = deck.pop(); dealerHand.push(c); addCardToUI(c, dealerCardsDiv, true); updateScores(); }, 600);
+            setTimeout(() => { const c = deck.pop(); hand1.push(c); addCardToUI(c, playerCardsDiv); updateScores(); }, 900);
+            setTimeout(() => { 
+                const c = deck.pop(); dealerHand.push(c); addCardToUI(c, dealerCardsDiv); updateScores(); 
+                msgPirate.innerText = "À toi de jouer !";
+                if (hand1.length === 2 && getCardValue(hand1[0]) === getCardValue(hand1[1]) && wallet >= currentBet) btnSplit.disabled = false;
+                if (calculateScore(hand1) === 21) handleBlackjack();
+            }, 1200);
+        });
+
+        btnSplit.addEventListener('click', () => {
+            if (gameOver || wallet < currentBet) return;
+            wallet -= currentBet; updateGlobalWallet();
+            isSplitMode = true; btnSplit.disabled = true; 
+            handArea2.style.display = 'flex'; labelH1.innerText = "Main 1";
+            if(window.innerWidth <= 768) { handArea1.style.width = "48%"; handArea2.style.width = "48%"; }
+            
+            const splitCard = hand1.pop(); hand2.push(splitCard);
+            playerCardsDiv.innerHTML = ''; splitCardsDiv.innerHTML = '';
+            addCardToUI(hand1[0], playerCardsDiv); addCardToUI(hand2[0], splitCardsDiv);
+            
+            setTimeout(() => { const c1 = deck.pop(); hand1.push(c1); addCardToUI(c1, playerCardsDiv); updateScores(); }, 300);
+            setTimeout(() => { const c2 = deck.pop(); hand2.push(c2); addCardToUI(c2, splitCardsDiv); updateScores(); highlightActiveHand(); }, 600);
+        });
+
+        function handleBlackjack() { if(!isSplitMode && calculateScore(hand1) === 21) endRound(); }
+
+        btnHit.addEventListener('click', () => {
+            if (gameOver) return;
+            btnDouble.disabled = true; btnSplit.disabled = true;
+            const c = deck.pop();
+            if (currentHandIndex === 1) {
+                hand1.push(c); addCardToUI(c, playerCardsDiv);
+                if (calculateScore(hand1) > 21) { msgPirate.innerText = isSplitMode ? "Main 1 a sauté !" : "Tu as sauté !"; nextHandOrFinish(); }
+            } else {
+                hand2.push(c); addCardToUI(c, splitCardsDiv);
+                if (calculateScore(hand2) > 21) { msgPirate.innerText = "Main 2 a sauté !"; nextHandOrFinish(); }
+            }
+            updateScores();
+        });
+
+        btnDouble.addEventListener('click', () => {
+            if (gameOver || wallet < currentBet) return;
+            wallet -= currentBet; updateGlobalWallet();
+            const c = deck.pop();
+            if (currentHandIndex === 1) { hand1.push(c); addCardToUI(c, playerCardsDiv); }
+            else { hand2.push(c); addCardToUI(c, splitCardsDiv); }
+            updateScores(); setTimeout(nextHandOrFinish, 500);
+        });
+
+        btnStand.addEventListener('click', () => { if (!gameOver) nextHandOrFinish(); });
+
+        function nextHandOrFinish() {
+            if (isSplitMode && currentHandIndex === 1) {
+                currentHandIndex = 2; msgPirate.innerText = "Passage à la Main 2...";
+                highlightActiveHand(); btnDouble.disabled = false;
+            } else { endRound(); }
+        }
+
+        function endRound() {
+            gameOver = true; currentHandIndex = 99; toggleButtons(false); highlightActiveHand();
+            let h1Bust = calculateScore(hand1) > 21;
+            let h2Bust = isSplitMode ? (calculateScore(hand2) > 21) : true;
+            if (h1Bust && (!isSplitMode || h2Bust)) { updateScores(); resolveGame(); }
+            else { revealAndPlayDealer(); }
+        }
+
+        function revealAndPlayDealer() {
+            updateScores();
+            let dScore = calculateScore(dealerHand);
+            const dealerPlay = setInterval(() => {
+                if (dScore < 17) {
+                    const c = deck.pop(); dealerHand.push(c); addCardToUI(c, dealerCardsDiv);
+                    dScore = calculateScore(dealerHand); dealerScoreDiv.innerText = "Score: " + dScore;
+                } else { clearInterval(dealerPlay); resolveGame(); }
+            }, 800);
+        }
+
+        function resolveGame() {
+            let dScore = calculateScore(dealerHand);
+            let totalWin = 0;
+            let s1 = calculateScore(hand1);
+            totalWin += getResult(s1, dScore);
+            if (isSplitMode) {
+                let s2 = calculateScore(hand2);
+                totalWin += getResult(s2, dScore);
+            }
+            
+            if (totalWin > currentBet && (!isSplitMode || totalWin > currentBet * 2)) msgPirate.innerText = "Victoire ! Bien joué ! 💰";
+            else if (totalWin > 0) msgPirate.innerText = "Pas mal !";
+            else msgPirate.innerText = "Perdu... ☠️";
+
+            wallet += totalWin;
+            updateGlobalWallet();
+            
+            // SAUVEGARDE EN BASE DE DONNÉES
+            saveWalletToDB();
+        }
+
+        function getResult(pScore, dScore) {
+            if (pScore > 21) return 0;
+            if (dScore > 21) return currentBet * 2;
+            if (pScore > dScore) return currentBet * 2;
+            if (pScore === dScore) return currentBet;
+            return 0;
+        }
+    </script>
+</body>
+</html>

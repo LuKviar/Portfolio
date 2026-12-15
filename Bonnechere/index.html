@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bonne Chère — Restaurant · Bar à Vin · Sainghin-en-Mélantois</title>
+  <meta name="description" content="Restaurant et bar à vin à Sainghin-en-Mélantois. Cuisine de saison, tapas et sélection de vins. Ouvert du mardi au dimanche. Tél : 03 20 41 38 77">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,300;0,6..96,400;0,6..96,600;1,6..96,300;1,6..96,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Allura&display=swap" rel="stylesheet">
+
+  <style>
+    /* ══ Variables ══════════════════════════════════════════ */
+    :root {
+      --burg:      #5A1220;
+      --burg-h:    #7B2535;
+      --terra:     #B5604A;
+      --charcoal:  #1C1512;
+      --cream:     #F5EDD8;
+      --beige:     #E8DECE;
+      --text:      #3A2B22;
+      --muted:     #6B5A50;
+      --gold:      #A8833C;
+      --white:     #FDFAF5;
+      --serif:     'Bodoni Moda', Georgia, serif;
+      --script:    'Allura', cursive;
+      --sans:      'DM Sans', system-ui, sans-serif;
+      --ease:      cubic-bezier(.4,0,.2,1);
+      --shadow:    0 4px 32px rgba(28,21,18,.12);
+    }
+
+    /* ══ Reset ══════════════════════════════════════════════ */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; font-size:16px; }
+    body {
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--white);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    a { text-decoration:none; color:inherit; }
+    img { display:block; max-width:100%; }
+
+    /* ══ Nav ════════════════════════════════════════════════ */
+    .nav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 5%;
+      transition: background .4s var(--ease), padding .4s var(--ease), box-shadow .4s var(--ease);
+    }
+    .nav.solid {
+      background: var(--charcoal);
+      padding: .9rem 5%;
+      box-shadow: 0 2px 24px rgba(0,0,0,.3);
+    }
+    .nav-logo {
+      font-family: var(--script);
+      font-size: 1.9rem;
+      font-weight: 400;
+      color: #fff;
+      letter-spacing: .04em;
+      font-optical-sizing: auto;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.2rem;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,.8);
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      font-weight: 500;
+      transition: color .25s;
+    }
+    .nav-links a {
+      position:relative;
+    }
+    .nav-links a::after {
+      content:'';
+      position:absolute; left:0; bottom:-3px;
+      width:0; height:1px;
+      background:var(--gold);
+      transition:width .3s var(--ease);
+    }
+    .nav-links a:hover { color:#fff; }
+    .nav-links a:hover::after { width:100%; }
+    .nav-tel {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      color: #fff !important;
+      background: var(--burg);
+      padding: .5rem 1.1rem;
+      border-radius: 2px;
+      font-size: .75rem !important;
+      transition: background .25s !important;
+    }
+    .nav-tel:hover { background: var(--burg-h) !important; }
+
+    /* Hamburger */
+    .burger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .burger span {
+      display: block; width:22px; height:1.5px;
+      background: #fff;
+      transition: .35s var(--ease);
+    }
+    .burger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .burger.open span:nth-child(2) { opacity:0; transform:scaleX(0); }
+    .burger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* Mobile drawer */
+    .drawer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--charcoal);
+      z-index: 299;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      opacity: 0;
+      transition: opacity .3s var(--ease);
+    }
+    .drawer.show { display:flex; }
+    .drawer.vis  { opacity:1; }
+    .drawer a {
+      font-family: var(--serif);
+      font-size: 2.2rem;
+      color: #fff;
+      font-weight: 300;
+      font-optical-sizing: auto;
+      transition: color .25s;
+    }
+    .drawer a:hover { color: var(--terra); }
+    .drawer-tel {
+      margin-top:.5rem;
+      font-family: var(--sans) !important;
+      font-size: 1.1rem !important;
+      color: var(--terra) !important;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+    }
+
+    /* ══ Hero ═══════════════════════════════════════════════ */
+    .hero {
+      position: relative;
+      height: 100svh;
+      min-height: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 6%;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset:0;
+      background: url('img/hero-neon-hd.jpg') center 55% / cover no-repeat;
+      will-change: transform;
+    }
+    .hero-bg::after {
+      content:'';
+      position: absolute; inset:0;
+      background: linear-gradient(165deg,
+        rgba(28,21,18,.55) 0%,
+        rgba(28,21,18,.65) 55%,
+        rgba(90,18,32,.5) 100%);
+    }
+    .hero-body {
+      position: relative;
+      z-index: 1;
+      color: #fff;
+    }
+    .hero-eyebrow {
+      display: block;
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .32em;
+      color: var(--terra);
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+    .hero-title {
+      font-family: var(--script);
+      font-size: clamp(4.5rem, 12vw, 10rem);
+      font-weight: 400;
+      line-height: .93;
+      letter-spacing: .015em;
+      font-optical-sizing: auto;
+    }
+    .hero-hr {
+      width: 40px; height:1px;
+      background: rgba(255,255,255,.3);
+      margin: 1.6rem auto;
+    }
+    .hero-sub {
+      font-family: var(--serif);
+      font-size: clamp(.95rem, 2vw, 1.15rem);
+      font-weight: 300;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.75);
+      font-optical-sizing: auto;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .85rem;
+      justify-content: center;
+      margin-top: 2.5rem;
+    }
+
+    /* ══ Boutons ════════════════════════════════════════════ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .8rem 1.8rem;
+      font-family: var(--sans);
+      font-size: .73rem;
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      font-weight: 600;
+      border-radius: 2px;
+      border: none;
+      cursor: pointer;
+      transition: all .28s var(--ease);
+    }
+    .btn-wine   { background:var(--burg); color:#fff; }
+    .btn-wine:hover { background:var(--burg-h); transform:translateY(-1px); }
+    .btn-ghost  { background:transparent; border:1px solid rgba(255,255,255,.45); color:#fff; }
+    .btn-ghost:hover { border-color:#fff; background:rgba(255,255,255,.08); }
+    .btn-dark   { background:var(--charcoal); color:#fff; }
+    .btn-dark:hover { background:#2a2018; transform:translateY(-1px); }
+    .btn-line   { background:transparent; border:1px solid var(--charcoal); color:var(--charcoal); }
+    .btn-line:hover { background:var(--charcoal); color:#fff; }
+
+    /* Scroll cue */
+    .scroll-cue {
+      position:absolute; bottom:1.75rem; left:50%;
+      transform:translateX(-50%);
+      color:rgba(255,255,255,.3);
+      animation: bob 2.6s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%,100% { transform:translateX(-50%) translateY(0); }
+      50%      { transform:translateX(-50%) translateY(8px); }
+    }
+
+    /* ══ Quick-Info Strip ════════════════════════════════════ */
+    .strip {
+      background: var(--charcoal);
+      padding: 0;
+    }
+    .strip-inner {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .strip-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.6rem 2rem;
+      border-right: 1px solid rgba(255,255,255,.08);
+      transition: background .25s;
+    }
+    .strip-item:last-child { border-right:none; }
+    .strip-item:hover { background:rgba(255,255,255,.04); }
+    .strip-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      opacity: .75;
+    }
+    .strip-content { display:flex; flex-direction:column; gap:.1rem; }
+    .strip-label {
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      color: rgba(255,255,255,.38);
+      font-weight: 500;
+    }
+    .strip-value {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      color: #fff;
+      font-weight: 300;
+      font-optical-sizing: auto;
+      line-height: 1.3;
+    }
+    .strip-value a { color:inherit; }
+    .strip-value a:hover { color:var(--terra); }
+    .strip-value em {
+      font-style:normal;
+      color: var(--terra);
+      font-size: .82rem;
+      font-family: var(--sans);
+      display:block;
+      letter-spacing:.06em;
+    }
+
+    /* ══ Sections ════════════════════════════════════════════ */
+    .section      { padding: 6rem 5%; }
+    .container    { max-width:1180px; margin:0 auto; }
+
+    .tag {
+      display:inline-block;
+      font-size:.68rem;
+      text-transform:uppercase;
+      letter-spacing:.28em;
+      font-weight:600;
+      color:var(--terra);
+      margin-bottom:.9rem;
+    }
+    .heading {
+      font-family:var(--serif);
+      font-size:clamp(2rem,4vw,3.2rem);
+      font-weight:300;
+      line-height:1.12;
+      color:var(--charcoal);
+      font-optical-sizing:auto;
+    }
+    .heading em { font-style:italic; color:var(--burg); }
+    .rule { width:36px; height:2px; background:var(--terra); margin:1.4rem 0; }
+
+    /* ══ Concept ════════════════════════════════════════════ */
+    .concept { background:var(--white); }
+    .two-col {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:5rem;
+      align-items:center;
+    }
+    .col-text p {
+      color:var(--muted);
+      margin-bottom:1.1rem;
+      font-size:.97rem;
+    }
+    .col-text p:last-of-type { margin-bottom:2rem; }
+    .col-img { position:relative; }
+    .col-img img {
+      width:100%; height:560px;
+      object-fit:cover;
+    }
+    .col-img::before {
+      content:'';
+      position:absolute;
+      top:-1.2rem; left:-1.2rem;
+      right:1.2rem; bottom:1.2rem;
+      border:1px solid var(--beige);
+      z-index:0;
+      pointer-events:none;
+    }
+    .col-img img { position:relative; z-index:1; }
+
+    /* ══ Menus ══════════════════════════════════════════════ */
+    .menus { background:var(--charcoal); }
+    .menus .heading { color:#fff; }
+    .menus-lead {
+      font-family:var(--serif);
+      font-size:1.1rem;
+      color:rgba(255,255,255,.42);
+      font-style:italic;
+      margin-top:.6rem;
+      font-optical-sizing:auto;
+    }
+    .cards {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:1.25rem;
+      margin-top:3.5rem;
+    }
+    .card {
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.09);
+      padding:2.5rem 2rem;
+      display:flex;
+      flex-direction:column;
+      transition:background .28s, border-color .28s;
+    }
+    .card:hover { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.18); }
+    .card-icon { font-size:1.75rem; margin-bottom:1.25rem; }
+    .card-title {
+      font-family:var(--serif);
+      font-size:1.7rem;
+      color:#fff;
+      font-weight:300;
+      margin-bottom:.5rem;
+      font-optical-sizing:auto;
+    }
+    .card-desc {
+      color:rgba(255,255,255,.44);
+      font-size:.87rem;
+      line-height:1.75;
+      flex:1;
+      margin-bottom:1.75rem;
+    }
+
+    /* ══ Bar à Vin ══════════════════════════════════════════ */
+    .bar { background:var(--cream); }
+    .bar-grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:5rem;
+      align-items:center;
+    }
+    .bar-visual img {
+      width:100%;
+      height:460px;
+      object-fit:cover;
+    }
+    .bar-visual-stats {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:1px;
+      background:var(--beige);
+      margin-top:1px;
+    }
+    .stat {
+      background:var(--white);
+      padding:1.25rem .75rem;
+      text-align:center;
+    }
+    .stat-n {
+      display:block;
+      font-family:var(--serif);
+      font-size:2.1rem;
+      color:var(--burg);
+      font-weight:300;
+      line-height:1;
+      font-optical-sizing:auto;
+    }
+    .stat-l {
+      display:block;
+      font-size:.68rem;
+      text-transform:uppercase;
+      letter-spacing:.1em;
+      color:var(--muted);
+      margin-top:.3rem;
+    }
+    .col-text .callout {
+      margin-top:1.75rem;
+      padding:1.1rem 1.35rem;
+      border-left:3px solid var(--burg);
+      background:var(--white);
+      border-radius:0 3px 3px 0;
+    }
+    .callout p {
+      margin:0 !important;
+      font-family:var(--serif);
+      font-size:1rem;
+      color:var(--text);
+      font-style:italic;
+      font-optical-sizing:auto;
+    }
+
+    /* ══ Galerie ════════════════════════════════════════════ */
+    .galerie { background:var(--charcoal); padding:5rem 5%; }
+    .galerie-header { text-align:center; margin-bottom:2.5rem; }
+    .galerie-header .heading { color:#fff; }
+    .galerie-header p { color:rgba(255,255,255,.42); font-family:var(--serif); font-style:italic; font-size:1.05rem; margin-top:.5rem; font-optical-sizing:auto; }
+    .galerie-grid {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:4px;
+      max-width:1180px;
+      margin:0 auto;
+    }
+    .galerie-item {
+      position:relative;
+      overflow:hidden;
+      aspect-ratio:1;
+      cursor:pointer;
+    }
+    .galerie-item img {
+      width:100%; height:100%;
+      object-fit:cover;
+      transition:transform .5s var(--ease);
+    }
+    .galerie-item:hover img { transform:scale(1.06); }
+    .galerie-item::after {
+      content:'';
+      position:absolute; inset:0;
+      background:rgba(28,21,18,0);
+      transition:background .35s;
+    }
+    .galerie-item:hover::after { background:rgba(28,21,18,.25); }
+    .galerie-item.wide { grid-column:span 2; aspect-ratio:2/1; }
+    .galerie-ig {
+      margin-top:2rem;
+      text-align:center;
+    }
+    .galerie-ig a {
+      display:inline-flex;
+      align-items:center;
+      gap:.5rem;
+      color:rgba(255,255,255,.45);
+      font-size:.78rem;
+      text-transform:uppercase;
+      letter-spacing:.18em;
+      font-weight:500;
+      transition:color .25s;
+    }
+    .galerie-ig a:hover { color:var(--terra); }
+
+    /* ══ Horaires ═══════════════════════════════════════════ */
+    .horaires { background:var(--white); }
+    .horaires-wrap {
+      display:grid;
+      grid-template-columns:1fr 1.5fr;
+      gap:5rem;
+      align-items:start;
+      margin-top:3.5rem;
+    }
+    .horaires-intro p { color:var(--muted); line-height:1.8; }
+    .badge {
+      display:inline-flex;
+      align-items:center;
+      gap:.45rem;
+      background:#ecf7ec;
+      color:#2e7d32;
+      padding:.45rem 1rem;
+      border-radius:100px;
+      font-size:.75rem;
+      font-weight:600;
+      margin-top:1.5rem;
+    }
+    .badge::before {
+      content:'';
+      width:7px; height:7px;
+      border-radius:50%;
+      background:#43a047;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100%{opacity:1;transform:scale(1);}
+      50%{opacity:.5;transform:scale(1.35);}
+    }
+    .badge.closed {
+      background:#f5efef;
+      color:#8b3a3a;
+    }
+    .badge.closed::before {
+      background:#c0392b;
+      animation:none;
+    }
+    .schedule { border-top:1px solid var(--beige); }
+    .srow {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:1rem;
+      align-items:baseline;
+      padding:1.25rem 0;
+      border-bottom:1px solid var(--beige);
+    }
+    .srow.accent {
+      background:var(--cream);
+      margin:0 -1rem;
+      padding:1.25rem 1rem;
+    }
+    .s-day  { font-size:.9rem; font-weight:600; color:var(--charcoal); }
+    .s-h    { font-family:var(--serif); font-size:1.1rem; color:var(--burg); font-optical-sizing:auto; }
+    .s-note { grid-column:1/-1; font-size:.78rem; color:var(--muted); font-style:italic; }
+    .s-off  { color:var(--muted); font-size:.88rem; }
+
+    /* ══ Contact ════════════════════════════════════════════ */
+    .contact { background:var(--charcoal); }
+    .contact .heading { color:#fff; }
+    .contact-grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:5rem;
+      align-items:start;
+    }
+    .ci-list { display:flex; flex-direction:column; gap:1.5rem; margin-top:2.25rem; }
+    .ci {
+      display:flex;
+      align-items:flex-start;
+      gap:.9rem;
+    }
+    .ci-ico {
+      width:40px; height:40px;
+      border-radius:50%;
+      background:rgba(255,255,255,.06);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1rem;
+      flex-shrink:0;
+    }
+    .ci-body { display:flex; flex-direction:column; gap:.15rem; }
+    .ci-lbl {
+      font-size:.65rem;
+      text-transform:uppercase;
+      letter-spacing:.15em;
+      color:rgba(255,255,255,.33);
+    }
+    .ci-val { color:rgba(255,255,255,.82); font-size:.94rem; }
+    .ci-val a { color:inherit; transition:color .25s; }
+    .ci-val a:hover { color:var(--terra); }
+    .contact-instagram {
+      margin-top:2.5rem;
+      padding:1.25rem 1.5rem;
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:4px;
+      display:flex;
+      align-items:center;
+      gap:1rem;
+    }
+    .contact-instagram .ig-icon { font-size:1.5rem; }
+    .contact-instagram p { font-size:.85rem; color:rgba(255,255,255,.5); line-height:1.5; }
+    .contact-instagram a { color:var(--terra); }
+    .contact-instagram a:hover { text-decoration:underline; }
+    .map-box {
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:4px;
+      height:340px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:.85rem;
+      text-align:center;
+      padding:2rem;
+    }
+    .map-box .map-emoji { font-size:2.2rem; opacity:.45; }
+    .map-box p { font-size:.85rem; color:rgba(255,255,255,.35); line-height:1.6; }
+    .map-box a {
+      font-size:.75rem;
+      text-transform:uppercase;
+      letter-spacing:.14em;
+      font-weight:600;
+      color:var(--terra);
+      border-bottom:1px solid var(--terra);
+      padding-bottom:2px;
+      transition:opacity .25s;
+    }
+    .map-box a:hover { opacity:.7; }
+
+    /* ══ Footer ═════════════════════════════════════════════ */
+    .footer {
+      background:#100d0a;
+      padding:1.5rem 5%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:1rem;
+    }
+    .footer-logo {
+      font-family:var(--script);
+      font-size:1.6rem;
+      color:rgba(255,255,255,.5);
+    }
+    .footer p { font-size:.75rem; color:rgba(255,255,255,.25); }
+
+    /* ══ Mobile float button ════════════════════════════════ */
+    .float-tel {
+      display:none;
+      position:fixed;
+      bottom:1.25rem; right:1.25rem;
+      z-index:200;
+      background:var(--burg);
+      color:#fff;
+      padding:.85rem 1.4rem;
+      border-radius:50px;
+      font-family:var(--sans);
+      font-size:.85rem;
+      font-weight:600;
+      align-items:center;
+      gap:.5rem;
+      box-shadow:0 4px 20px rgba(90,18,32,.45);
+      transition:background .25s, transform .25s;
+    }
+    .float-tel:hover { background:var(--burg-h); transform:translateY(-2px); }
+
+    /* ══ Grain overlay ═════════════════════════════════════ */
+    body::after {
+      content:'';
+      position:fixed; inset:0;
+      z-index:9990;
+      pointer-events:none;
+      opacity:.028;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size:180px;
+    }
+
+    /* ══ Ornament divider ════════════════════════════════════ */
+    .ornament {
+      display:flex; align-items:center; justify-content:center;
+      gap:.85rem;
+      padding:1rem 5%;
+      color:var(--gold);
+      font-size:.8rem;
+      letter-spacing:.08em;
+      pointer-events:none;
+    }
+    .ornament::before, .ornament::after {
+      content:'';
+      flex:1; max-width:140px; height:1px;
+      background:linear-gradient(90deg, transparent, var(--gold));
+    }
+    .ornament::after { background:linear-gradient(90deg, var(--gold), transparent); }
+    .ornament.dark { color:rgba(168,131,60,.4); }
+    .ornament.dark::before { background:linear-gradient(90deg,transparent,rgba(168,131,60,.4)); }
+    .ornament.dark::after  { background:linear-gradient(90deg,rgba(168,131,60,.4),transparent); }
+
+    /* ══ Pull-quote ══════════════════════════════════════════ */
+    .pull-quote {
+      position:relative;
+      margin:2rem 0 .5rem;
+      padding:.75rem 1.5rem;
+      border-left:2px solid var(--gold);
+      font-family:var(--serif);
+      font-style:italic;
+      font-size:1.05rem;
+      line-height:1.7;
+      color:var(--muted);
+    }
+    .pull-quote::before {
+      content:'\201C';
+      position:absolute; top:-.4rem; left:.8rem;
+      font-family:var(--script);
+      font-size:3.5rem;
+      line-height:1;
+      color:var(--gold);
+      opacity:.55;
+    }
+
+    /* ══ Page loader ═════════════════════════════════════════ */
+    #page-loader {
+      position:fixed; inset:0;
+      z-index:10000;
+      background:var(--charcoal);
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      gap:1rem;
+      transition:opacity .7s var(--ease);
+    }
+    #page-loader.out { opacity:0; pointer-events:none; }
+    #page-loader .loader-logo {
+      font-family:var(--script);
+      font-size:4rem;
+      color:var(--cream);
+      letter-spacing:.06em;
+    }
+    #page-loader .loader-line {
+      width:40px; height:1px;
+      background:var(--gold);
+      animation:loader-grow .9s var(--ease) forwards;
+      transform-origin:center;
+    }
+    @keyframes loader-grow {
+      from { width:0; opacity:0; }
+      to   { width:60px; opacity:1; }
+    }
+
+    /* ══ Lightbox ════════════════════════════════════════════ */
+    #lightbox {
+      position:fixed; inset:0;
+      z-index:9999;
+      background:rgba(18,12,9,.95);
+      display:flex; align-items:center; justify-content:center;
+      opacity:0; pointer-events:none;
+      transition:opacity .35s var(--ease);
+    }
+    #lightbox.open { opacity:1; pointer-events:all; }
+    #lightbox img {
+      max-width:92vw; max-height:88vh;
+      object-fit:contain;
+      border-radius:2px;
+      box-shadow:0 12px 60px rgba(0,0,0,.6);
+      transition:opacity .25s;
+    }
+    .lb-btn {
+      position:absolute;
+      background:none; border:none; cursor:pointer;
+      color:rgba(255,255,255,.7);
+      font-size:2rem; line-height:1;
+      padding:.75rem 1.1rem;
+      transition:color .2s;
+    }
+    .lb-btn:hover { color:#fff; }
+    #lb-close { top:1rem; right:1.25rem; font-size:1.6rem; }
+    #lb-prev  { left:.5rem;  top:50%; transform:translateY(-50%); }
+    #lb-next  { right:.5rem; top:50%; transform:translateY(-50%); }
+    #lb-caption {
+      position:absolute; bottom:1.25rem; left:50%;
+      transform:translateX(-50%);
+      color:rgba(255,255,255,.45);
+      font-size:.75rem; letter-spacing:.08em;
+      text-transform:uppercase; white-space:nowrap;
+    }
+
+    /* ══ Sticky CTA ══════════════════════════════════════════ */
+    #sticky-cta {
+      position:fixed; top:50%; right:0;
+      transform:translateY(-50%) translateX(100%);
+      z-index:290;
+      background:var(--burg);
+      color:#fff;
+      writing-mode:vertical-rl;
+      text-orientation:mixed;
+      padding:.9rem .6rem;
+      border-radius:4px 0 0 4px;
+      font-size:.65rem;
+      font-weight:600;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      display:flex; align-items:center; gap:.5rem;
+      box-shadow:-3px 0 18px rgba(90,18,32,.35);
+      transition:transform .45s var(--ease), background .2s;
+      cursor:pointer;
+    }
+    #sticky-cta.visible { transform:translateY(-50%) translateX(0); }
+    #sticky-cta:hover { background:var(--burg-h); }
+    #sticky-cta .cta-icon { writing-mode:horizontal-tb; font-size:.9rem; }
+
+    /* ══ Tooltip horaires ═════════════════════════════════════ */
+    .srow[data-days="jeu,ven,sam"] .s-note {
+      position:relative;
+    }
+    .srow[data-days="jeu,ven,sam"] .s-note::after {
+      content:'🍷 Bar & tapas l\'après-midi également';
+      position:absolute; bottom:calc(100% + 6px); left:0;
+      background:var(--charcoal); color:var(--cream);
+      font-size:.7rem; white-space:nowrap;
+      padding:.35rem .7rem; border-radius:4px;
+      opacity:0; pointer-events:none;
+      transition:opacity .2s;
+    }
+    .srow[data-days="jeu,ven,sam"]:hover .s-note::after { opacity:1; }
+
+    /* ══ Fade-in ════════════════════════════════════════════ */
+    .fade { opacity:0; transform:translateY(20px); transition:opacity .65s var(--ease), transform .65s var(--ease); }
+    .fade.d1 { transition-delay:.1s; }
+    .fade.d2 { transition-delay:.2s; }
+    .fade.d3 { transition-delay:.3s; }
+    .fade.in { opacity:1; transform:none; }
+
+    /* ══ Responsive ═════════════════════════════════════════ */
+    @media (max-width:960px) {
+      .nav-links    { display:none; }
+      .burger       { display:flex; }
+      .two-col,
+      .bar-grid,
+      .horaires-wrap,
+      .contact-grid { grid-template-columns:1fr; gap:2.5rem; }
+      .cards        { grid-template-columns:1fr; }
+      .col-img::before { display:none; }
+      .col-img img  { height:360px; }
+      .bar-visual img { height:300px; }
+      .section      { padding:4.5rem 5%; }
+      .strip-inner  { grid-template-columns:1fr; }
+      .strip-item   { border-right:none; border-bottom:1px solid rgba(255,255,255,.08); }
+      .strip-item:last-child { border-bottom:none; }
+      .float-tel    { display:inline-flex; }
+      .galerie-grid { grid-template-columns:repeat(2,1fr); }
+      .galerie-item.wide { grid-column:span 2; aspect-ratio:2/1; }
+    }
+
+    @media (max-width:600px) {
+      .hero-ctas { flex-direction:column; align-items:center; }
+      .btn       { width:100%; max-width:260px; justify-content:center; }
+      .bar-visual-stats { grid-template-columns:repeat(3,1fr); }
+      .galerie-grid { grid-template-columns:1fr 1fr; }
+      .galerie-item.wide { grid-column:span 2; }
+    }
+
+    @media (min-width:601px) and (max-width:960px) {
+      .strip-inner  { grid-template-columns:repeat(3,1fr); }
+      .strip-item   { border-right:1px solid rgba(255,255,255,.08); border-bottom:none; }
+      .strip-item:last-child { border-right:none; }
+      .cards        { grid-template-columns:repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ Mobile drawer ══════════════════════════════════════ -->
+  <div class="drawer" id="drawer">
+    <a href="#concept"  onclick="closeDrawer()">L'Établissement</a>
+    <a href="#menus"    onclick="closeDrawer()">Nos Menus</a>
+    <a href="#bar"      onclick="closeDrawer()">Le Bar</a>
+    <a href="#horaires" onclick="closeDrawer()">Horaires</a>
+    <a href="#contact"  onclick="closeDrawer()">Contact</a>
+    <a href="tel:+33320413877" class="drawer-tel" onclick="closeDrawer()">
+      📞 03 20 41 38 77
+    </a>
+  </div>
+
+  <!-- ══ Page Loader ══════════════════════════════════════ -->
+  <div id="page-loader" aria-hidden="true">
+    <span class="loader-logo">Bonne Chère</span>
+    <div class="loader-line"></div>
+  </div>
+
+  <!-- ══ Nav ═══════════════════════════════════════════════ -->
+  <nav class="nav" id="nav">
+    <a href="#" class="nav-logo">Bonne Chère</a>
+    <div class="nav-links">
+      <a href="#concept">L'Établissement</a>
+      <a href="#menus">Nos Menus</a>
+      <a href="#bar">Le Bar</a>
+      <a href="#horaires">Horaires</a>
+      <a href="tel:+33320413877" class="nav-tel">
+        <span>📞</span> 03 20 41 38 77
+      </a>
+    </div>
+    <button class="burger" id="burger" aria-label="Menu" onclick="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ══ Hero ══════════════════════════════════════════════ -->
+  <section class="hero" aria-label="Accueil">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-body">
+      <span class="hero-eyebrow">Sainghin-en-Mélantois · Nord</span>
+      <h1 class="hero-title">Bonne&nbsp;Chère</h1>
+      <div class="hero-hr"></div>
+      <p class="hero-sub">Restaurant &nbsp;·&nbsp; Bar à Vin</p>
+      <div class="hero-ctas">
+        <a href="#menus"   class="btn btn-wine">Consulter la carte</a>
+        <a href="#horaires" class="btn btn-ghost">Nos horaires</a>
+      </div>
+    </div>
+    <div class="scroll-cue" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ══ Quick-Info Strip ════════════════════════════════════ -->
+  <div class="strip" id="strip">
+    <div class="strip-inner">
+
+      <div class="strip-item">
+        <div class="strip-icon">🕐</div>
+        <div class="strip-content">
+          <span class="strip-label">Horaires</span>
+          <span class="strip-value">
+            Mar–Mer &amp; Dim : 12h–14h
+            <em>Jeu–Sam : 12h–22h continu</em>
+          </span>
+        </div>
+      </div>
+
+      <div class="strip-item">
+        <div class="strip-icon">📞</div>
+        <div class="strip-content">
+          <span class="strip-label">Réservation</span>
+          <span class="strip-value">
+            <a href="tel:+33320413877">03 20 41 38 77</a>
+            <em>contact@bonne-chere.com</em>
+          </span>
+        </div>
+      </div>
+
+      <div class="strip-item">
+        <div class="strip-icon">📍</div>
+        <div class="strip-content">
+          <span class="strip-label">Adresse</span>
+          <span class="strip-value">
+            329 rue du Maréchal Leclerc
+            <em>59262 Sainghin-en-Mélantois</em>
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="ornament">✦</div>
+
+  <!-- ══ L'Établissement ════════════════════════════════════ -->
+  <section class="section concept" id="concept">
+    <div class="container">
+      <div class="two-col">
+
+        <div class="col-text fade">
+          <span class="tag">Notre Établissement</span>
+          <h2 class="heading">Un lieu de <em>vie<br>&amp; de partage</em></h2>
+          <div class="rule"></div>
+          <p>Au cœur de Sainghin-en-Mélantois, Bonne Chère est une adresse de convivialité où le repas est un moment partagé, les vins sont choisis avec passion, et la cuisine suit fidèlement le rythme des saisons.</p>
+          <p>Notre carte valorise les produits locaux et les producteurs de proximité. Du déjeuner en semaine aux soirées prolongées du week-end, nous vous accueillons dans une atmosphère chaleureuse et détendue.</p>
+          <p>Le jeudi, vendredi et samedi, notre bar à vin &amp; tapas ouvre l'après-midi — l'occasion parfaite pour une pause gourmande hors des heures de repas.</p>
+          <blockquote class="pull-quote">
+            Bien manger, bien boire, et profiter de la compagnie — c'est tout ce que l'on vous promet.
+          </blockquote>
+          <a href="#contact" class="btn btn-dark">Prendre contact</a>
+        </div>
+
+        <div class="col-img fade d2">
+          <img src="img/plat-carte-4.jpg"
+               alt="Cuisine de saison — Bonne Chère"
+               width="723" height="592" loading="lazy">
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament">✦</div>
+
+  <!-- ══ Nos Menus ══════════════════════════════════════════ -->
+  <section class="section menus" id="menus">
+    <div class="container">
+
+      <div class="fade">
+        <span class="tag">Restauration</span>
+        <h2 class="heading">Nos <em style="color:var(--terra)">cartes</em></h2>
+        <p class="menus-lead">Cuisine de saison · Tapas à partager · Vins &amp; boissons</p>
+      </div>
+
+      <div class="cards">
+
+        <div class="card fade d1">
+          <div class="card-icon">🍽</div>
+          <h3 class="card-title">Le Menu</h3>
+          <p class="card-desc">Entrées, plats et desserts élaborés à partir de produits frais du marché, renouvelés au fil des saisons. Servi du mardi au dimanche à midi, et du jeudi au samedi le soir.</p>
+          <a href="menu.pdf" class="btn btn-ghost" target="_blank" rel="noopener">Télécharger le menu</a>
+        </div>
+
+        <div class="card fade d2">
+          <div class="card-icon">🫒</div>
+          <h3 class="card-title">Les Tapas</h3>
+          <p class="card-desc">Petites assiettes conviviales à partager. Disponibles au bar à vin les jeudi, vendredi et samedi l'après-midi — sans réservation.</p>
+          <a href="tapas.pdf" class="btn btn-ghost" target="_blank" rel="noopener">Télécharger la carte tapas</a>
+        </div>
+
+        <div class="card fade d3">
+          <div class="card-icon">🍷</div>
+          <h3 class="card-title">Vins &amp; Boissons</h3>
+          <p class="card-desc">Une sélection soignée de vins, bières artisanales et spiritueux, pour accompagner vos repas ou simplement profiter du bar.</p>
+          <a href="boissons.pdf" class="btn btn-ghost" target="_blank" rel="noopener">Télécharger la carte boissons</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ Le Bar à Vin ═══════════════════════════════════════ -->
+  <section class="section bar" id="bar">
+    <div class="container">
+      <div class="bar-grid">
+
+        <div class="bar-visual fade">
+          <img src="img/ig-ambiance2.jpg"
+               alt="Menus dressés — Bonne Chère"
+               width="640" height="640" loading="lazy">
+          <div class="bar-visual-stats">
+            <div class="stat">
+              <span class="stat-n" data-count="3" data-suffix="">0</span>
+              <span class="stat-l">Cartes</span>
+            </div>
+            <div class="stat">
+              <span class="stat-n" data-count="6" data-suffix="j">0j</span>
+              <span class="stat-l">Ouvert</span>
+            </div>
+            <div class="stat">
+              <span class="stat-n">Bar</span>
+              <span class="stat-l">Jeu–Sam ap-midi</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-text fade d1">
+          <span class="tag">Le Bar à Vin</span>
+          <h2 class="heading">Tapas &amp; <em>bons vins</em></h2>
+          <div class="rule"></div>
+          <p>Le bar à vin de Bonne Chère, c'est un espace de détente où l'on vient savourer une assiette de tapas, explorer une belle sélection de vins, et passer un moment sans contrainte — en duo, entre amis ou en famille.</p>
+          <p>Nos petites assiettes se commandent à la volée, le temps d'un verre ou de plusieurs. L'idée est simple : bien manger, bien boire, et profiter de la compagnie.</p>
+          <div class="callout">
+            <p>Le bar à vin &amp; tapas ouvre l'après-midi les <strong>jeudi, vendredi et samedi</strong> — sans réservation obligatoire.</p>
+          </div>
+          <div style="margin-top:1.75rem">
+            <a href="tapas.pdf" class="btn btn-line" target="_blank" rel="noopener">Voir la carte tapas</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ Galerie Instagram ══════════════════════════════════ -->
+  <section class="galerie" id="galerie">
+    <div style="text-align:center;max-width:520px;margin:0 auto 2.5rem;">
+      <span class="tag" style="color:var(--gold);border-color:var(--gold);">Galerie</span>
+      <h2 class="heading fade" style="color:var(--cream);">En images</h2>
+    </div>
+    <div class="galerie-grid fade">
+      <!-- Identité -->
+      <div class="galerie-item wide" data-lightbox="0">
+        <img src="img/hero-neon-hd.jpg" alt="Néon Bonne Chère sur mur végétal" loading="lazy">
+      </div>
+      <div class="galerie-item" data-lightbox="1">
+        <img src="img/menu-cuir-hd.jpg" alt="Menu cuir Bonne Chère" loading="lazy">
+      </div>
+      <div class="galerie-item" data-lightbox="2">
+        <img src="img/tissu-bonne-chere-hd.jpg" alt="Bonne Chère brodé" loading="lazy">
+      </div>
+      <div class="galerie-item wide" data-lightbox="3">
+        <img src="img/ouverture-slide2.jpg" alt="Salle du restaurant Bonne Chère" style="object-position:center bottom" loading="lazy">
+      </div>
+      <!-- Plats de la carte -->
+      <div class="galerie-item wide" data-lightbox="4">
+        <img src="img/plat-carte-3.jpg" alt="Entrecôte braisée et frites" loading="lazy">
+      </div>
+      <div class="galerie-item" data-lightbox="5">
+        <img src="img/plat-carte-2.jpg" alt="Huîtres fraîches" loading="lazy">
+      </div>
+      <div class="galerie-item" data-lightbox="6">
+        <img src="img/plat-carte-4.jpg" alt="Légumes rôtis" loading="lazy">
+      </div>
+      <div class="galerie-item wide" data-lightbox="7">
+        <img src="img/plat-carte-5.jpg" alt="Terrine maison et salade" loading="lazy">
+      </div>
+    </div>
+    <div class="galerie-ig">
+      <a href="https://www.instagram.com/bonnecheresem/" target="_blank" rel="noopener" class="btn btn-line" style="border-color:var(--gold);color:var(--gold);">Voir sur Instagram</a>
+    </div>
+  </section>
+
+  <div class="ornament">✦</div>
+
+  <!-- ══ Horaires ══════════════════════════════════════════ -->
+  <section class="section horaires" id="horaires">
+    <div class="container">
+      <div style="text-align:center;max-width:520px;margin:0 auto;">
+        <span class="tag">Planning</span>
+        <h2 class="heading fade">Horaires <em>d'ouverture</em></h2>
+      </div>
+
+      <div class="horaires-wrap">
+
+        <div class="horaires-intro fade">
+          <p>Nous vous accueillons du mardi au dimanche. Les horaires varient selon les jours — voici notre planning complet.</p>
+          <p style="margin-top:.9rem">Pour toute question, appelez-nous au <a href="tel:+33320413877" style="color:var(--burg);font-weight:600">03 20 41 38 77</a>.</p>
+          <span class="badge">Nous sommes ouverts !</span>
+        </div>
+
+        <div class="schedule fade d1">
+          <div class="srow" data-days="lun">
+            <span class="s-day">Lundi</span>
+            <span class="s-off">Fermé</span>
+          </div>
+          <div class="srow" data-days="mar,mer">
+            <span class="s-day">Mardi – Mercredi</span>
+            <span class="s-h">12h00 – 14h00</span>
+            <span class="s-note">Service déjeuner uniquement</span>
+          </div>
+          <div class="srow" data-days="jeu,ven,sam">
+            <span class="s-day">Jeudi – Samedi</span>
+            <span class="s-h">12h00 – 22h00</span>
+            <span class="s-note">Service continu — déjeuner, bar l'après-midi, dîner</span>
+          </div>
+          <div class="srow" data-days="dim">
+            <span class="s-day">Dimanche</span>
+            <span class="s-h">12h00 – 14h00</span>
+            <span class="s-note">Service déjeuner uniquement</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ Contact ═══════════════════════════════════════════ -->
+  <section class="section contact" id="contact">
+    <div class="container">
+      <div class="contact-grid">
+
+        <div class="fade">
+          <span class="tag">Contact</span>
+          <h2 class="heading">Où <em style="color:var(--terra)">nous trouver</em></h2>
+          <div class="ci-list">
+            <div class="ci">
+              <div class="ci-ico">📍</div>
+              <div class="ci-body">
+                <span class="ci-lbl">Adresse</span>
+                <span class="ci-val">329 rue du Maréchal Leclerc<br>59262 Sainghin-en-Mélantois</span>
+              </div>
+            </div>
+            <div class="ci">
+              <div class="ci-ico">📞</div>
+              <div class="ci-body">
+                <span class="ci-lbl">Téléphone</span>
+                <span class="ci-val"><a href="tel:+33320413877">03 20 41 38 77</a></span>
+              </div>
+            </div>
+            <div class="ci">
+              <div class="ci-ico">✉</div>
+              <div class="ci-body">
+                <span class="ci-lbl">Email</span>
+                <span class="ci-val"><a href="mailto:contact@bonne-chere.com">contact@bonne-chere.com</a></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-instagram">
+            <div class="ig-icon">📷</div>
+            <p>Retrouvez nos photos et actualités sur Instagram :<br>
+              <a href="https://www.instagram.com/bonnecheresem/" target="_blank" rel="noopener">@bonnecheresem</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="map-box fade d1">
+          <div class="map-emoji">🗺</div>
+          <p>329 rue du Maréchal Leclerc<br>59262 Sainghin-en-Mélantois</p>
+          <a href="https://maps.google.com/?q=Bonne+Chere+329+rue+du+Marechal+Leclerc+Sainghin-en-Melantois"
+             target="_blank" rel="noopener">
+            Ouvrir dans Google Maps →
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ Footer ════════════════════════════════════════════ -->
+  <footer class="footer">
+    <span class="footer-logo">Bonne Chère</span>
+    <p>© 2026 Bonne Chère · Restaurant Bar à Vin · Sainghin-en-Mélantois</p>
+    <p>Site web par Lukas Vachet</p>
+  </footer>
+
+  <!-- ══ Mobile floating call button ════════════════════════ -->
+  <a href="tel:+33320413877" class="float-tel" aria-label="Appeler le restaurant">
+    📞 Appeler
+  </a>
+
+  <!-- ══ Lightbox ═════════════════════════════════════════ -->
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Galerie photo">
+    <button class="lb-btn" id="lb-close" aria-label="Fermer">✕</button>
+    <button class="lb-btn" id="lb-prev"  aria-label="Précédent">‹</button>
+    <img id="lb-img" src="" alt="">
+    <button class="lb-btn" id="lb-next"  aria-label="Suivant">›</button>
+    <span id="lb-caption"></span>
+  </div>
+
+  <!-- ══ Sticky CTA ═════════════════════════════════════════ -->
+  <a id="sticky-cta" href="tel:+33320413877" aria-label="Appeler le restaurant">
+    <span class="cta-icon">📞</span>
+    Réserver
+  </a>
+
+  <script>
+    /* ── Page loader ──────────────────────────────────────── */
+    const loader = document.getElementById('page-loader');
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        loader.classList.add('out');
+        setTimeout(() => loader.remove(), 750);
+      }, 600);
+    });
+
+    /* ── Nav scroll ───────────────────────────────────────── */
+    const nav = document.getElementById('nav')
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('solid', window.scrollY > 60)
+    }, { passive:true })
+
+    /* ── Parallax hero ────────────────────────────────────── */
+    const bg = document.getElementById('heroBg')
+    let raf = false
+    window.addEventListener('scroll', () => {
+      if (!raf) {
+        requestAnimationFrame(() => {
+          if (window.scrollY < window.innerHeight) {
+            bg.style.transform = `translateY(${window.scrollY * 0.25}px)`
+          }
+          raf = false
+        })
+        raf = true
+      }
+    }, { passive:true })
+
+    /* ── Mobile drawer ────────────────────────────────────── */
+    const drawer = document.getElementById('drawer')
+    const burger = document.getElementById('burger')
+
+    function openDrawer() {
+      drawer.classList.add('show')
+      burger.classList.add('open')
+      burger.setAttribute('aria-label','Fermer le menu')
+      requestAnimationFrame(() => drawer.classList.add('vis'))
+      document.body.style.overflow = 'hidden'
+    }
+    function closeDrawer() {
+      drawer.classList.remove('vis')
+      burger.classList.remove('open')
+      burger.setAttribute('aria-label','Menu')
+      document.body.style.overflow = ''
+      setTimeout(() => drawer.classList.remove('show'), 300)
+    }
+    function toggleDrawer() {
+      drawer.classList.contains('show') ? closeDrawer() : openDrawer()
+    }
+
+    /* ── Intersection observer (fade-in) ──────────────────── */
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
+      })
+    }, { threshold:0.1, rootMargin:'0px 0px -40px 0px' })
+    document.querySelectorAll('.fade').forEach(el => io.observe(el))
+
+    /* ── Compteurs animés ─────────────────────────────────── */
+    const counters = document.querySelectorAll('.stat-n[data-count]');
+    const counterObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el     = e.target;
+        const target = parseInt(el.dataset.count, 10);
+        const suffix = el.dataset.suffix || '';
+        const dur    = 900;
+        const start  = performance.now();
+        function step(now) {
+          const p = Math.min((now - start) / dur, 1);
+          const ease = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(ease * target) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+        counterObs.unobserve(el);
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(c => counterObs.observe(c));
+
+    /* ── Lightbox ─────────────────────────────────────────── */
+    const lbItems = [...document.querySelectorAll('.galerie-item[data-lightbox]')];
+    const lbImages = lbItems.map(el => ({
+      src: el.querySelector('img').src,
+      alt: el.querySelector('img').alt
+    }));
+    const lightbox   = document.getElementById('lightbox');
+    const lbImg      = document.getElementById('lb-img');
+    const lbCaption  = document.getElementById('lb-caption');
+    let lbIndex = 0;
+
+    function lbOpen(i) {
+      lbIndex = (i + lbImages.length) % lbImages.length;
+      lbImg.src = lbImages[lbIndex].src;
+      lbImg.alt = lbImages[lbIndex].alt;
+      lbCaption.textContent = (lbIndex + 1) + ' / ' + lbImages.length;
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function lbClose() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    lbItems.forEach((el, i) => el.addEventListener('click', () => lbOpen(i)));
+    document.getElementById('lb-close').addEventListener('click', lbClose);
+    document.getElementById('lb-prev').addEventListener('click', () => lbOpen(lbIndex - 1));
+    document.getElementById('lb-next').addEventListener('click', () => lbOpen(lbIndex + 1));
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) lbClose(); });
+    document.addEventListener('keydown', e => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape')      lbClose();
+      if (e.key === 'ArrowLeft')   lbOpen(lbIndex - 1);
+      if (e.key === 'ArrowRight')  lbOpen(lbIndex + 1);
+    });
+
+    /* ── Sticky CTA ───────────────────────────────────────── */
+    const stickyCta  = document.getElementById('sticky-cta');
+    const heroHeight = document.querySelector('.hero')?.offsetHeight || window.innerHeight;
+    window.addEventListener('scroll', () => {
+      stickyCta.classList.toggle('visible', window.scrollY > heroHeight * 0.8);
+    }, { passive: true });
+
+    /* ── Badge horaires dynamique ─────────────────────────── */
+    ;(function() {
+      // Heure en France (CET/CEST)
+      const now  = new Date();
+      const fr   = new Intl.DateTimeFormat('fr-FR', {
+        timeZone: 'Europe/Paris',
+        hour: 'numeric', minute: 'numeric',
+        weekday: 'short', hour12: false
+      }).formatToParts(now);
+
+      const get  = type => parseInt(fr.find(p => p.type === type)?.value ?? '0', 10);
+      const day  = (fr.find(p => p.type === 'weekday')?.value ?? '').replace('.','').toLowerCase(); // 'lun','mar',…
+      const h    = get('hour');
+      const m    = get('minute');
+      const mins = h * 60 + m; // minutes depuis minuit
+
+      // Plages d'ouverture par jour
+      const horaires = {
+        mar: [[720, 840]],          // 12h–14h
+        mer: [[720, 840]],
+        jeu: [[720, 1320]],         // 12h–22h
+        ven: [[720, 1320]],
+        sam: [[720, 1320]],
+        dim: [[720, 840]],
+        lun: []                      // fermé
+      };
+
+      const plages = horaires[day] ?? [];
+      const ouvert = plages.some(([debut, fin]) => mins >= debut && mins < fin);
+
+      // Calcul du prochain service pour le message
+      function prochainService() {
+        const ordre = ['lun','mar','mer','jeu','ven','sam','dim'];
+        const noms  = { lun:'lundi',mar:'mardi',mer:'mercredi',jeu:'jeudi',ven:'vendredi',sam:'samedi',dim:'dimanche' };
+        const idx   = ordre.indexOf(day);
+        // D'abord vérifier si un service est encore possible aujourd'hui
+        const plagesAujourd = horaires[day] ?? [];
+        for (const [debut] of plagesAujourd) {
+          if (mins < debut) return `Ouverture aujourd'hui à ${Math.floor(debut/60)}h`;
+        }
+        // Sinon chercher le prochain jour d'ouverture
+        for (let i = 1; i <= 7; i++) {
+          const next    = ordre[(idx + i) % 7];
+          const pNext   = horaires[next] ?? [];
+          if (pNext.length > 0) {
+            const debut = pNext[0][0];
+            return `Prochain service ${noms[next]} à ${Math.floor(debut/60)}h`;
+          }
+        }
+        return '';
+      }
+
+      // Surligner la ligne du jour en cours
+      document.querySelectorAll('.srow[data-days]').forEach(row => {
+        const days = row.dataset.days.split(',');
+        row.classList.toggle('accent', days.includes(day));
+      });
+
+      const badge = document.querySelector('.badge');
+      if (!badge) return;
+
+      if (ouvert) {
+        // Trouver l'heure de fermeture du service en cours
+        const service = plages.find(([debut, fin]) => mins >= debut && mins < fin);
+        const fermeture = service ? `— fermeture à ${Math.floor(service[1]/60)}h` : '';
+        badge.textContent = `Nous sommes ouverts ! ${fermeture}`.trim();
+        badge.classList.remove('closed');
+      } else {
+        badge.textContent = prochainService();
+        badge.classList.add('closed');
+      }
+    })();
+  </script>
+
+</body>
+</html>

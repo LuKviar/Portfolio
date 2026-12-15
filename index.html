@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="nuit">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lukas Vachet · Support IT, systèmes, réseau et cybersécurité</title>
+    <meta name="description" content="Portfolio de Lukas Vachet : alternant en support IT chez Armosa, étudiant en Bachelor 3 à l'IPSSI (cybersécurité, cloud, réseau). Projets web, infrastructure, homelab et applications.">
+    <meta name="author" content="Lukas Vachet">
+    <meta name="theme-color" content="#130d0c">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Lukas Vachet · Portfolio">
+    <meta property="og:description" content="Support IT, systèmes, réseau et cybersécurité. Projets web, infrastructure et applications.">
+    <meta property="og:image" content="assets/img/og-image.png">
+    <meta property="og:locale" content="fr_FR">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+    <link rel="preload" href="assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        /* Thème appliqué avant l'affichage pour éviter un flash */
+        (function () {
+            try {
+                var t = localStorage.getItem('lv-theme');
+                if (t === 'jour' || t === 'nuit') document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+            document.documentElement.classList.add('js');
+        })();
+    </script>
+</head>
+<body>
+
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+    <!-- Démarrage : le logo s'écrit au rythme du morse (1,26 s) -->
+    <div id="boot" aria-hidden="true">
+        <svg class="lv-mark lv-mark--boot" viewBox="0 0 113.32 57.52">
+            <path class="lv-trace" d="M15.04 12 H28 M44 12 H56.96 M63.04 12 H72.96 M79.04 12 H87.2 L103.96 28.76 L87.2 45.52 H79.04 M15.04 45.52 H24.96 M31.04 45.52 H40.96 M47.04 45.52 H60"/>
+            <circle class="lv-pad s s0" cx="12" cy="12" r="3.12"/>
+            <rect class="lv-dash s s1" x="24" y="8" width="24" height="8" rx="4"/>
+            <circle class="lv-pad s s2" cx="60" cy="12" r="3.12"/>
+            <circle class="lv-pad lv-pad--plein s s3" cx="76" cy="12" r="4.56"/>
+            <circle class="lv-pad s s4" cx="12" cy="45.52" r="3.12"/>
+            <circle class="lv-pad s s5" cx="28" cy="45.52" r="3.12"/>
+            <circle class="lv-pad s s6" cx="44" cy="45.52" r="3.12"/>
+            <rect class="lv-dash s s7" x="56" y="41.52" width="24" height="8" rx="4"/>
+        </svg>
+        <p class="boot-morse"><span>L · — · ·</span><span>V · · · —</span></p>
+    </div>
+
+    <canvas id="circuit" aria-hidden="true"></canvas>
+
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+    <header class="nav" id="nav">
+        <a href="#accueil" class="nav__logo" id="logo" aria-label="Lukas Vachet, retour en haut">
+            <svg class="lv-mark" viewBox="0 0 113.32 57.52" aria-hidden="true">
+                <path class="lv-trace" d="M15.04 12 H28 M44 12 H56.96 M63.04 12 H72.96 M79.04 12 H87.2 L103.96 28.76 L87.2 45.52 H79.04 M15.04 45.52 H24.96 M31.04 45.52 H40.96 M47.04 45.52 H60"/>
+                <circle class="lv-pad" cx="12" cy="12" r="3.12"/>
+                <rect class="lv-dash" x="24" y="8" width="24" height="8" rx="4"/>
+                <circle class="lv-pad" cx="60" cy="12" r="3.12"/>
+                <circle class="lv-pad lv-pad--plein" cx="76" cy="12" r="4.56"/>
+                <circle class="lv-pad" cx="12" cy="45.52" r="3.12"/>
+                <circle class="lv-pad" cx="28" cy="45.52" r="3.12"/>
+                <circle class="lv-pad" cx="44" cy="45.52" r="3.12"/>
+                <rect class="lv-dash" x="56" y="41.52" width="24" height="8" rx="4"/>
+            </svg>
+            <span class="nav__nom"><b>L</b>ukas <b>V</b>achet</span>
+        </a>
+
+        <nav class="nav__menu" id="menu" aria-label="Navigation principale">
+            <a href="#parcours">Parcours</a>
+            <a href="#competences">Compétences</a>
+            <a href="#projets">Projets</a>
+            <a href="#contact">Contact</a>
+        </nav>
+
+        <div class="nav__actions">
+            <button class="icon-btn" id="theme-toggle" type="button" aria-label="Passer en thème jour">
+                <svg class="ico ico--soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+                <svg class="ico ico--lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+            </button>
+            <button class="icon-btn nav__burger" id="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="contenu">
+
+        <!-- Accueil -->
+        <section id="accueil" class="hero">
+            <div class="hero__texte">
+                <p class="surtitre">Support IT · Systèmes &amp; réseau · Cybersécurité</p>
+                <h1 class="hero__titre"><span class="sig">L</span>ukas <span class="sig">V</span>achet</h1>
+                <p class="hero__intro">
+                    Alternant en support informatique chez <strong>Armosa</strong> et étudiant en Bachelor 3 à l'<strong>IPSSI</strong>.
+                    J'administre, je sécurise, je documente, et je code sur mon temps libre&nbsp;: sites web, homelab, applications pour montre connectée.
+                </p>
+                <div class="hero__actions">
+                    <a href="#projets" class="btn btn--principal">Voir mes projets</a>
+                    <a href="#contact" class="btn btn--terminal">$ ssh lukas@lv</a>
+                </div>
+            </div>
+
+            <div class="term hero__term">
+                <p class="sr-only">lukas.vachet, alternant support IT chez Armosa. Bachelor 3 à l'IPSSI : cybersécurité, cloud, réseau. Prochaine étape : Mastère Cybersécurité en 2027. Devise : Details matter.</p>
+                <div class="term__bar">
+                    <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span>lukas@lv : ~</span>
+                    <span>bash</span>
+                </div>
+                <pre class="term__body" id="term-body" aria-hidden="true"><span class="p">$</span> <span class="k">whoami</span>
+lukas.vachet · alternant support IT @ Armosa
+<span class="p">$</span> <span class="k">cat</span> parcours.txt
+Bachelor 3 · IPSSI · cybersécurité, cloud, réseau
+Prochaine étape : Mastère Cybersécurité (2027)
+<span class="p">$</span> <span class="k">ping</span> lukas --motto
+<span class="o">✓</span> Details matter.</pre>
+            </div>
+
+            <a href="#parcours" class="hero__scroll" aria-label="Descendre vers le parcours">
+                <span>défiler</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </a>
+        </section>
+
+        <!-- Parcours -->
+        <section id="parcours" class="section reveal">
+            <header class="section__tete">
+                <p class="surtitre">01 · Parcours</p>
+                <h2>Du terrain à la cybersécurité</h2>
+            </header>
+
+            <div class="parcours">
+                <div class="parcours__texte">
+                    <p>
+                        Au quotidien, je suis le premier contact quand quelque chose ne marche pas&nbsp;: messagerie,
+                        comptes, domaines, postes de travail. J'administre Exchange Online, je gère les noms de domaine
+                        et je résous les problèmes des utilisateurs, la plupart du temps à distance.
+                    </p>
+                    <p>
+                        En parallèle, l'IPSSI me forme à la cybersécurité, au cloud et aux infrastructures réseau.
+                        Mon objectif&nbsp;: devenir la personne qui conçoit des systèmes solides, pas seulement celle qui les répare.
+                    </p>
+                    <p class="parcours__devise">« Whatever it takes. »</p>
+                </div>
+
+                <ol class="timeline">
+                    <li class="timeline__item">
+                        <span class="timeline__pad" aria-hidden="true"></span>
+                        <p class="timeline__date">Rentrée 2027</p>
+                        <h3>Mastère Cybersécurité</h3>
+                        <p>En alternance. L'étape suivante, déjà préparée.</p>
+                    </li>
+                    <li class="timeline__item timeline__item--actuel">
+                        <span class="timeline__pad" aria-hidden="true"></span>
+                        <p class="timeline__date">2026 · 2027</p>
+                        <h3>Bachelor 3 · IPSSI</h3>
+                        <p>Cybersécurité, cloud computing et infrastructure réseau.</p>
+                    </li>
+                    <li class="timeline__item timeline__item--actuel">
+                        <span class="timeline__pad" aria-hidden="true"></span>
+                        <p class="timeline__date">Alternance en cours</p>
+                        <h3>Support IT · Armosa</h3>
+                        <p>Exchange Online, gestion des domaines, support utilisateurs, intégration de site et remplacement de pare-feu.</p>
+                    </li>
+                    <li class="timeline__item">
+                        <span class="timeline__pad" aria-hidden="true"></span>
+                        <p class="timeline__date">Octobre 2026</p>
+                        <h3>Titre professionnel AIS</h3>
+                        <p>Administrateur d'infrastructures sécurisées : soutenance présentée sur mes projets en entreprise.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Compétences -->
+        <section id="competences" class="section reveal">
+            <header class="section__tete">
+                <p class="surtitre">02 · Compétences</p>
+                <h2>Ce que je sais faire</h2>
+            </header>
+
+            <div class="skills">
+                <article class="skill">
+                    <p class="skill__cmd"><span class="p">$</span> ls ./m365</p>
+                    <h3>Microsoft 365 &amp; support</h3>
+                    <ul class="tags">
+                        <li class="tag">Exchange Online</li>
+                        <li class="tag">Boîtes partagées</li>
+                        <li class="tag">DNS &amp; domaines</li>
+                        <li class="tag">Cloudflare</li>
+                        <li class="tag">Support utilisateurs</li>
+                    </ul>
+                </article>
+                <article class="skill">
+                    <p class="skill__cmd"><span class="p">$</span> ls ./reseau</p>
+                    <h3>Réseau &amp; sécurité</h3>
+                    <ul class="tags">
+                        <li class="tag">pfSense HA</li>
+                        <li class="tag">Squid</li>
+                        <li class="tag">Suricata IDS/IPS</li>
+                        <li class="tag">DMZ &amp; reverse proxy</li>
+                        <li class="tag">Pare-feu</li>
+                        <li class="tag">Tests d'intrusion</li>
+                    </ul>
+                </article>
+                <article class="skill">
+                    <p class="skill__cmd"><span class="p">$</span> ls ./cloud</p>
+                    <h3>Cloud &amp; virtualisation</h3>
+                    <ul class="tags">
+                        <li class="tag">Azure</li>
+                        <li class="tag">AWS · GCP</li>
+                        <li class="tag">ISO/IEC 27017</li>
+                        <li class="tag">Proxmox VE</li>
+                        <li class="tag">Conteneurs LXC</li>
+                        <li class="tag">Tailscale</li>
+                    </ul>
+                </article>
+                <article class="skill">
+                    <p class="skill__cmd"><span class="p">$</span> ls ./dev</p>
+                    <h3>Développement</h3>
+                    <ul class="tags">
+                        <li class="tag">HTML · CSS · JS</li>
+                        <li class="tag">Node.js</li>
+                        <li class="tag">PostgreSQL</li>
+                        <li class="tag">Eleventy · Sanity</li>
+                        <li class="tag">Kotlin · Compose</li>
+                        <li class="tag">Wear OS</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <!-- Projets -->
+        <section id="projets" class="section reveal">
+            <header class="section__tete">
+                <p class="surtitre">03 · Projets</p>
+                <h2>Ce que j'ai construit</h2>
+            </header>
+
+            <div class="filtres" role="group" aria-label="Filtrer les projets">
+                <button class="filtre" type="button" data-filter="tous" aria-pressed="true">Tous</button>
+                <button class="filtre" type="button" data-filter="web" aria-pressed="false">Web</button>
+                <button class="filtre" type="button" data-filter="infra" aria-pressed="false">Infra &amp; réseau</button>
+                <button class="filtre" type="button" data-filter="apps" aria-pressed="false">Apps &amp; jeux</button>
+            </div>
+
+            <div class="projets" id="projets-grille">
+
+                <article class="projet" data-cat="web">
+                    <div class="projet__visuel projet__visuel--web" aria-hidden="true"><span>&lt;/&gt;</span></div>
+                    <div class="projet__corps">
+                        <p class="projet__meta"><span class="statut statut--ok">En ligne</span> Site vitrine</p>
+                        <h3>Bonne Chère</h3>
+                        <p>Le site d'un restaurant, entièrement repensé&nbsp;: design plus abouti, menus en PDF, et une version éditable par le patron via un CMS, servie par un CDN.</p>
+                        <ul class="tags tags--petit">
+                            <li class="tag">Eleventy</li><li class="tag">Sanity</li><li class="tag">Cloudflare Pages</li>
+                        </ul>
+                        <a class="projet__lien" href="Bonnechere/index.html" target="_blank" rel="noopener">Voir le site <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="projet" data-cat="web">
+                    <div class="projet__visuel projet__visuel--lucie" aria-hidden="true"><span>✂</span></div>
+                    <div class="projet__corps">
+                        <p class="projet__meta"><span class="statut statut--ok">Livré</span> Site vitrine</p>
+                        <h3>L'instant coiffure by Lucie</h3>
+                        <p>Le site d'une coiffeuse à domicile, créé de A à Z&nbsp;: prestations, galerie et un sèche-cheveux en 3D qui réagit à la souris.</p>
+                        <ul class="tags tags--petit">
+                            <li class="tag">HTML · CSS · JS</li><li class="tag">3D WebGL</li>
+                        </ul>
+                        <a class="projet__lien" href="Site_Lucie/index.html" target="_blank" rel="noopener">Voir le site <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="projet" data-cat="web">
+                    <div class="projet__visuel projet__visuel--glaces" aria-hidden="true"><span>◉</span></div>
+                    <div class="projet__corps">
+                        <p class="projet__meta"><span class="statut statut--ok">En ligne</span> Carte interactive</p>
+                        <h3>GLACES World Tour</h3>
+                        <p>Une carte qui recense chaque sticker posé par notre bande d'amis à travers le monde, alimentée par une feuille Google Sheets.</p>
+                        <ul class="tags tags--petit">
+                            <li class="tag">Leaflet</li><li class="tag">Apps Script</li><li class="tag">Netlify</li>
+                        </ul>
+                        <a class="projet__lien" href="https://glaces-worldtour.fr" target="_blank" rel="noopener">glaces-worldtour.fr <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="projet" data-cat="web apps">
+                    <div class="projet__visuel projet__visuel--casino" aria-hidden="true"><span>A♠</span></div>
+                    <div class="projet__corps">
+                        <p class="projet__meta"><span class="statut statut--ok">Jouable</span> Jeu web</p>
+                        <h3>Valentine's Pirate Casino</h3>
+                        <p>Un blackjack complet avec comptes joueurs, mots de passe chiffrés et portefeuille sauvegardé en base de données.</p>
+                        <ul class="tags tags--petit">
+                            <li class="tag">Netlify Functions</li><li class="tag">PostgreSQL</li><li class="tag">bcrypt</li>
+                        </ul>
+                        <a class="projet__lien" href="BlackJack/index.html" target="_blank" rel="noopener">Jouer <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+                    </div>
+                </article>
+
+                <article class="projet" data-cat="infra">
+                    <div class="projet__visuel projet__visuel--infra" aria-hidden="true"><span>⌂</span></div>
+                    <div class="projet__corps">
+                        <p class="projet__meta"><span class="statut statut--alerte">En cours</span> Homelab</p>
+                        <h3>Homelab Proxmox</h3>
+                        <p>Un Mac mini reconverti en hyperviseur&nbsp;: domotique, serveur de jeu en conteneur, accès distant via un VPN maillé plutôt que des ports ouverts, et un agent IA aux droits limités à un pool dédié.</p>
+                        <ul class="tags tags--petit">
+                            <li class="tag">Proxmox VE</li><li class="tag">LXC</li><li class="tag">Tailscale</li><li class="tag">Home Assistant</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="projet" data-cat="infra">
+                    <div class="projet__visuel projet__visuel--reseau" aria-hidden="true"><span>⇄</span></div>
+                    <div class="projet__corps">
+                        <p class="projet__meta"><span class="statut">Hackathon</span> BAI 2026 · Team 33</p>
+                        <h3>Dossier d'infrastructure réseau</h3>
+                        <p>40 pages de documentation technique pour une agence fictive&nbsp;: pare-feu en haute disponibilité, proxy filtrant, détection d'intrusion et DMZ.</p>
+                        <ul class="tags tags--petit">
+                            <li class="tag">pfSense HA</li><li class="tag">Squid</li><li class="tag">Suricata</li><li class="tag">DMZ</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="projet" data-cat="apps">
+                    <div class="projet__visuel projet__visuel--odyssee" aria-hidden="true"><span>⛏</span></div>
+                    <div class="projet__corps">
+                        <p class="projet__meta"><span class="statut statut--alerte">En cours</span> Mod Minecraft</p>
+                        <h3>Odyssée</h3>
+                        <p>Un mod pour notre serveur entre amis&nbsp;: succès partagés pondérés par la difficulté, minimap maison, vrai chunk loader, musique commune et notifications Discord. Hébergé sur mon homelab.</p>
+                        <ul class="tags tags--petit">
+                            <li class="tag">Minecraft 26.4</li><li class="tag">Discord</li><li class="tag">Sauvegardes auto</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="projet" data-cat="apps">
+                    <div class="projet__visuel projet__visuel--haptic" aria-hidden="true">
+                        <svg viewBox="0 0 120 40"><path d="M0 20h20l4-12 6 24 6-24 6 24 4-12h14l3-8 4 16 3-8h50"/></svg>
+                    </div>
+                    <div class="projet__corps">
+                        <p class="projet__meta"><span class="statut">Wear OS</span> Pixel Watch 4</p>
+                        <h3>Haptic Clock &amp; Haptic Studio</h3>
+                        <p>Deux applications pour montre connectée&nbsp;: lire l'heure par vibrations encodées, et composer ses propres motifs de vibration avec des visuels animés.</p>
+                        <ul class="tags tags--petit">
+                            <li class="tag">Kotlin</li><li class="tag">Jetpack Compose</li><li class="tag">Haptique</li>
+                        </ul>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact" class="section reveal">
+            <header class="section__tete">
+                <p class="surtitre">04 · Contact</p>
+                <h2>On en parle&nbsp;?</h2>
+            </header>
+
+            <div class="contact">
+                <div class="contact__texte">
+                    <p>Une question, une alternance, un projet&nbsp;? Écris-moi ici ou sur LinkedIn, je réponds rapidement.</p>
+                    <ul class="contact__liens">
+                        <li>
+                            <a class="btn btn--secondaire" href="https://www.linkedin.com/in/lukas-vachet-30127b279/" target="_blank" rel="noopener">
+                                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v10M4.5 4.6v.1M9.5 19.5v-10M9.5 13.5c0-2.2 1.6-4 3.8-4s3.7 1.6 3.7 4v6"/></svg>
+                                LinkedIn
+                            </a>
+                        </li>
+                        <li>
+                            <a class="btn btn--secondaire" href="https://github.com/LuKviar" target="_blank" rel="noopener">
+                                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+                                GitHub
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <form class="form term" id="contact-form" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+                    <div class="term__bar">
+                        <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span>nouveau_message.txt</span>
+                        <span>mail</span>
+                    </div>
+                    <div class="form__corps">
+                        <input type="hidden" name="form-name" value="contact">
+                        <p class="form__piege"><label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+                        <div class="champ">
+                            <label for="f-nom">Nom</label>
+                            <input id="f-nom" name="nom" type="text" autocomplete="name" required>
+                        </div>
+                        <div class="champ">
+                            <label for="f-email">E-mail</label>
+                            <input id="f-email" name="email" type="email" autocomplete="email" required>
+                        </div>
+                        <div class="champ">
+                            <label for="f-message">Message</label>
+                            <textarea id="f-message" name="message" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn--principal form__envoyer">Envoyer le message</button>
+                        <p class="form__statut" id="form-statut" role="status" aria-live="polite"></p>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer__haut">
+            <div class="footer__marque">
+                <p class="footer__nom"><span class="sig">L</span>ukas <span class="sig">V</span>achet</p>
+                <p class="footer__morse" aria-label="L et V en morse">· — · ·&nbsp;&nbsp;&nbsp;· · · —</p>
+                <p class="footer__devise">Details matter.</p>
+            </div>
+            <nav class="footer__liens" aria-label="Liens du pied de page">
+                <a href="#parcours">Parcours</a>
+                <a href="#competences">Compétences</a>
+                <a href="#projets">Projets</a>
+                <a href="#contact">Contact</a>
+                <a href="https://www.linkedin.com/in/lukas-vachet-30127b279/" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="https://github.com/LuKviar" target="_blank" rel="noopener">GitHub</a>
+            </nav>
+        </div>
+        <p class="footer__bas">© <span id="annee">2026</span> Lukas Vachet · <span class="footer__astuce">ça passe vite quand on s'amuse</span></p>
+    </footer>
+
+    <script src="script.js" defer></script>
+</body>
+</html>
