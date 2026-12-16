@@ -17,16 +17,7 @@
     <link rel="preload" href="assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
-    <script>
-        /* Thème appliqué avant l'affichage pour éviter un flash */
-        (function () {
-            try {
-                var t = localStorage.getItem('lv-theme');
-                if (t === 'jour' || t === 'nuit') document.documentElement.setAttribute('data-theme', t);
-            } catch (e) {}
-            document.documentElement.classList.add('js');
-        })();
-    </script>
+    <script src="theme-init.js"></script>
 </head>
 <body>
 
@@ -248,6 +239,19 @@ Bachelor · IPSSI · <span class="o">diplômé ✓</span>
             </div>
 
             <div class="projets" id="projets-grille">
+
+                <article class="projet" data-cat="apps">
+                    <div class="projet__visuel projet__visuel--glyco" aria-hidden="true"><img src="assets/img/glyco.svg" alt="" width="84" height="84"></div>
+                    <div class="projet__corps">
+                        <p class="projet__meta"><span class="statut statut--ok">Disponible</span> Android · Web app</p>
+                        <h3>Glyco</h3>
+                        <p>Une application de santé pour calculer sa dose d'insuline rapide à partir de sa glycémie&nbsp;: moment du repas détecté automatiquement, paliers entièrement paramétrables, widget et rappel d'insuline lente. Hors ligne, sans compte ni serveur.</p>
+                        <ul class="tags tags--petit">
+                            <li class="tag">Capacitor</li><li class="tag">PWA</li><li class="tag">Android</li><li class="tag">Tests</li>
+                        </ul>
+                        <a class="projet__lien" href="https://github.com/LuKviar/glyco" target="_blank" rel="noopener">Voir sur GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+                    </div>
+                </article>
 
                 <article class="projet" data-cat="web">
                     <div class="projet__visuel projet__visuel--web" aria-hidden="true"><span>&lt;/&gt;</span></div>

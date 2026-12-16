@@ -21,7 +21,7 @@ Le portfolio de Lukas Vachet, alternant en support informatique chez Armosa et �
 | Accueil | Présentation et terminal animé |
 | Parcours | Alternance, formation et prochaines étapes |
 | Compétences | Microsoft 365, réseau et sécurité, cloud, développement |
-| Projets | Sites web, homelab, documentation réseau, mod Minecraft, applications Wear OS |
+| Projets | Glyco, sites web, homelab, documentation réseau, mod Minecraft, applications Wear OS |
 | Contact | Formulaire (Netlify Forms), LinkedIn et GitHub |
 
 ## Détails de conception
