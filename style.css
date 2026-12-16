@@ -461,8 +461,8 @@ main { position: relative; z-index: 1; }
 .projet__visuel--reseau { --v-fond: #22314a; }
 .projet__visuel--odyssee { --v-fond: #2b2016; }
 .projet__visuel--haptic { --v-fond: var(--espresso); }
-.projet__visuel--glyco { --v-fond: var(--denim); }
-.projet__visuel img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); transition: transform .4s var(--ease); }
+.projet__visuel--glyco { --v-fond: #3a1620; }
+.projet__visuel img { width: 78px; height: 78px; transition: transform .4s var(--ease); }
 .projet:hover .projet__visuel img { transform: scale(1.08) rotate(-3deg); }
 .projet__visuel--haptic svg path { stroke-dasharray: 300; stroke-dashoffset: 300; animation: onde 3s ease-in-out infinite; }
 @keyframes onde { 50% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -300; } }
