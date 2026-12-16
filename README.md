@@ -12,7 +12,7 @@
   <code>· — · ·   · · · —</code>
 </p>
 
-Le portfolio de Lukas Vachet, alternant en support informatique chez Armosa et étudiant en Bachelor 3 à l'IPSSI. Site statique, sans framework ni dépendance, aux couleurs de l'identité visuelle LV.
+Le portfolio de Lukas Vachet, alternant en support informatique chez Armosa et étudiant en Mastère Cybersécurité & Cloud à l'IPSSI. Site statique, sans framework ni dépendance, aux couleurs de l'identité visuelle LV.
 
 ## Ce que contient le site
 

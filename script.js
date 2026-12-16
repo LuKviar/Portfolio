@@ -138,8 +138,8 @@
         { cmd: 'whoami' },
         { out: 'lukas.vachet · alternant support IT @ Armosa' },
         { cmd: 'cat', arg: 'parcours.txt' },
-        { out: 'Bachelor 3 · IPSSI · cybersécurité, cloud, réseau' },
-        { out: 'Prochaine étape : Mastère Cybersécurité (2027)' },
+        { out: 'Mastère · IPSSI · cybersécurité &amp; cloud', html: true },
+        { out: 'Bachelor · IPSSI · <span class="o">diplômé ✓</span>', html: true },
         { cmd: 'ping', arg: 'lukas --motto' },
         { out: '<span class="o">✓</span> Details matter.', html: true }
     ];
