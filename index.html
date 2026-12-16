@@ -29,7 +29,14 @@
     <!-- Démarrage : le logo s'écrit au rythme du morse (1,26 s) -->
     <div id="boot" aria-hidden="true">
         <svg class="lv-mark lv-mark--boot" viewBox="0 0 113.32 57.52">
-            <path class="lv-trace" d="M15.04 12 H28 M44 12 H56.96 M63.04 12 H72.96 M79.04 12 H87.2 L103.96 28.76 L87.2 45.52 H79.04 M15.04 45.52 H24.96 M31.04 45.52 H40.96 M47.04 45.52 H60"/>
+            <!-- La piste se trace morceau par morceau, au rythme des signes, puis la pointe se referme -->
+            <path class="lv-trace t t1" pathLength="1" d="M15.04 12 H24"/>
+            <path class="lv-trace t t2" pathLength="1" d="M48 12 H56.96"/>
+            <path class="lv-trace t t3" pathLength="1" d="M63.04 12 H72.96"/>
+            <path class="lv-trace t t4" pathLength="1" d="M15.04 45.52 H24.96"/>
+            <path class="lv-trace t t5" pathLength="1" d="M31.04 45.52 H40.96"/>
+            <path class="lv-trace t t6" pathLength="1" d="M47.04 45.52 H56"/>
+            <path class="lv-trace t t7" pathLength="1" d="M79.04 12 H87.2 L103.96 28.76 L87.2 45.52 H80"/>
             <circle class="lv-pad s s0" cx="12" cy="12" r="3.12"/>
             <rect class="lv-dash s s1" x="24" y="8" width="24" height="8" rx="4"/>
             <circle class="lv-pad s s2" cx="60" cy="12" r="3.12"/>
