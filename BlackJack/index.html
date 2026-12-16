@@ -264,8 +264,8 @@
 
             <div id="login-form">
                 <h3 style="color:#d6336c; margin-bottom:15px;">Identifie-toi Capitaine ❤️</h3>
-                <input type="text" id="inp-user" placeholder="Pseudo" class="login-inp">
-                <input type="password" id="inp-pass" placeholder="Mot de passe secret" class="login-inp">
+                <input type="text" id="inp-user" placeholder="Pseudo" class="login-inp" maxlength="20" autocomplete="username">
+                <input type="password" id="inp-pass" placeholder="Mot de passe secret" class="login-inp" maxlength="72" autocomplete="current-password">
                 <br>
                 <div style="display:flex; justify-content:center; gap:10px;">
                     <button id="btn-login-action" class="login-btn">Entrer</button>
@@ -400,23 +400,25 @@
             }
         }
 
-        // --- API & CONNEXION ---
+        // --- API ---
+        // Le serveur décide de tout (cartes, roulette, gains) ; la page ne fait qu'afficher ses réponses.
         async function apiCall(action, data = {}) {
-            data.action = action;
             try {
                 const req = await fetch('/.netlify/functions/auth', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ ...data, action })
                 });
-                return await req.json();
-            } catch(e) { console.error(e); return { success: false, message: "Erreur réseau" }; }
+                let res = {};
+                try { res = await req.json(); } catch (e) { res = { success: false, message: "Réponse illisible du serveur" }; }
+                res.status = req.status;
+                return res;
+            } catch (e) {
+                return { success: false, status: 0, message: "Erreur réseau, vérifie ta connexion." };
+            }
         }
-
-        async function saveWalletToDB() {
-            // Sauvegarde le wallet actuel dans la base de données
-            await apiCall('update_wallet', { amount: wallet });
-        }
+        const pause = ms => new Promise(r => setTimeout(r, ms));
 
         // --- GESTION GYROSCOPE & SOURIS ---
         startBtn.addEventListener('click', () => {
@@ -460,6 +462,8 @@
         btnNon.addEventListener('touchstart', triggerRunaway); btnNon.addEventListener('click', triggerRunaway);
 
         // --- TRANSITION ET LOGIN ---
+        let partieEnAttente = null; // main de BlackJack en cours retrouvée à la connexion
+
         btnOui.addEventListener('click', async () => {
             document.querySelector('.buttons').style.display = 'none';
             title.innerText = "Chargement...";
@@ -467,9 +471,10 @@
 
             // Vérifie session
             const check = await apiCall('check_session');
-            
+
             if (check.logged_in) {
                 wallet = check.wallet; // Récupère l'or de la DB
+                partieEnAttente = check.game;
                 launchGameSequence();
             } else {
                 title.innerText = "Une dernière étape...";
@@ -478,35 +483,43 @@
             }
         });
 
+        let authEnCours = false;
         async function handleAuth(isRegister) {
-            const u = document.getElementById('inp-user').value;
+            if (authEnCours) return;
+            const u = document.getElementById('inp-user').value.trim();
             const p = document.getElementById('inp-pass').value;
             const err = document.getElementById('login-error');
-            
+
             if(!u || !p) { err.innerText = "Remplis tout !"; err.style.color = "red"; return; }
-            err.innerText = "Vérification...";
-            
+            if (isRegister && p.length < 8) { err.innerText = "Mot de passe : 8 caractères minimum."; err.style.color = "red"; return; }
+            err.style.color = "#555"; err.innerText = "Vérification...";
+
+            authEnCours = true;
             const res = await apiCall(isRegister ? 'register' : 'login', { username: u, password: p });
+            authEnCours = false;
 
             if(res.success) {
                 if(isRegister) {
                     err.style.color = "green"; err.innerText = res.message;
                 } else {
                     wallet = res.wallet; // Récupère l'or à la connexion
+                    document.getElementById('inp-pass').value = '';
                     document.getElementById('login-form').style.display = 'none';
+                    const check = await apiCall('check_session');
+                    partieEnAttente = check.game || null;
                     launchGameSequence();
                 }
             } else {
-                err.style.color = "red"; err.innerText = res.message;
+                err.style.color = "red"; err.innerText = res.message || "Erreur, réessaie.";
             }
         }
         document.getElementById('btn-login-action').addEventListener('click', () => handleAuth(false));
         document.getElementById('btn-register-action').addEventListener('click', () => handleAuth(true));
+        document.getElementById('inp-pass').addEventListener('keydown', e => { if (e.key === 'Enter') handleAuth(false); });
 
         function launchGameSequence() {
             title.style.display = 'none'; successMsg.style.display = 'block';
             heart.style.transform = "translateZ(80px) scale(1.5)"; createConfetti();
-            updateScores(); // Affiche le wallet chargé
             topBar.style.display = 'block'; // Affiche la barre d'or
             updateGlobalWallet();
 
@@ -519,6 +532,11 @@
                     const pirateZone = document.getElementById('pirate-zone');
                     pirateZone.style.display = 'flex';
                     setTimeout(() => { pirateZone.style.opacity = '1'; }, 100);
+                    if (partieEnAttente) {
+                        msgPirate.innerText = "On reprend ta main en cours !";
+                        afficherPartie(partieEnAttente, { reprise: true });
+                        partieEnAttente = null;
+                    }
                 }, 1000);
             }, 2000);
         }
@@ -541,21 +559,24 @@
         }
 
         // --- GLOBAL VARIABLES & HELPERS ---
-        let wallet = 1000;
+        let wallet = 0;
+        let partieEnCours = false;
         const globalWalletSpan = document.getElementById('global-wallet');
         const btnLoan = document.getElementById('btn-loan');
 
-        function updateGlobalWallet() {
-            globalWalletSpan.innerText = wallet;
-            if(wallet <= 0) btnLoan.style.display = 'block';
+        function updateGlobalWallet(valeur = wallet) {
+            globalWalletSpan.innerText = valeur;
+            btnLoan.style.display = (wallet <= 0 && !partieEnCours) ? 'block' : 'none';
         }
 
-        btnLoan.addEventListener('click', () => {
-            wallet = 500; updateGlobalWallet();
-            btnLoan.style.display = 'none'; 
+        btnLoan.addEventListener('click', async () => {
+            btnLoan.disabled = true;
+            const res = await apiCall('loan');
+            btnLoan.disabled = false;
+            if (!res.success) { msgPirate.innerText = res.message || "Le Capitaine refuse..."; return; }
+            wallet = res.wallet; updateGlobalWallet();
             msgPirate.innerText = "Le Capitaine t'offre 500 pièces d'or ! ❤️";
             document.getElementById('roulette-result').innerText = "Trésor renfloué !";
-            saveWalletToDB();
             createConfetti();
         });
 
@@ -566,88 +587,53 @@
         const wheel = document.getElementById('wheel');
         const rouletteResult = document.getElementById('roulette-result');
         const rouletteInput = document.getElementById('roulette-bet-amount');
+        const segmentAngle = 360 / 37;
 
-        // Ordre réel des numéros sur une roulette européenne (0 en haut)
-        const wheelNumbers = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
-        const redNumbers = [1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36];
-
-        function playRoulette(betType) {
+        async function playRoulette(betType) {
             if(isSpinning) return;
-            const betAmount = parseInt(rouletteInput.value);
-            
-            // Validations
+            const betAmount = parseInt(rouletteInput.value, 10);
+
+            // Vérifications rapides (le serveur revérifie tout)
             if(isNaN(betAmount) || betAmount <= 0) { rouletteResult.innerText = "Mise incorrecte !"; return; }
             if(betAmount > wallet) { rouletteResult.innerText = "Pas assez d'or !"; return; }
-            
-            let specificNumber = null;
+            const data = { type: betType, bet: betAmount };
             if(betType === 'number') {
-                specificNumber = parseInt(document.getElementById('bet-number-input').value);
-                if(isNaN(specificNumber) || specificNumber < 0 || specificNumber > 36) {
-                    rouletteResult.innerText = "Choisis un chiffre entre 0 et 36"; return;
-                }
+                const n = parseInt(document.getElementById('bet-number-input').value, 10);
+                if(isNaN(n) || n < 0 || n > 36) { rouletteResult.innerText = "Choisis un chiffre entre 0 et 36"; return; }
+                data.number = n;
             }
 
-            // Démarrage
-            wallet -= betAmount;
-            updateGlobalWallet();
             isSpinning = true;
             rouletteResult.innerText = "Rien ne va plus...";
+            const res = await apiCall('roulette', data);
+            if (!res.success) { isSpinning = false; rouletteResult.innerText = res.message || "Erreur, réessaie."; return; }
 
-            // Calcul du résultat à l'avance
-            const randomIndex = Math.floor(Math.random() * wheelNumbers.length);
-            const winningNumber = wheelNumbers[randomIndex];
-            
-            // Calcul de l'angle : 
-            // Chaque portion fait 360 / 37 = 9.72 degrés.
-            // On ajoute beaucoup de tours (ex: 5 tours = 1800deg) + l'angle du chiffre
-            const segmentAngle = 360 / 37;
-            // Note: index 0 (chiffre 0) est à 0deg. Mais la rotation CSS tourne dans le sens horaire.
-            // Pour afficher l'index X en haut, il faut tourner de - (index * angle).
-            const stopAngle = 1800 + (360 - (randomIndex * segmentAngle)); 
+            updateGlobalWallet(wallet - betAmount); // la mise part pendant que la roue tourne
 
+            // La roue s'arrête sur la case tirée par le serveur
+            const stopAngle = 1800 + (360 - (res.index * segmentAngle));
             wheel.style.transform = `rotate(${stopAngle}deg)`;
 
-            // Fin de la rotation (après 3s)
-            setTimeout(() => {
-                isSpinning = false;
-                // Remise à zéro propre de la rotation (optionnel mais mieux pour enchainer)
-                wheel.style.transition = 'none';
-                wheel.style.transform = `rotate(${360 - (randomIndex * segmentAngle)}deg)`;
-                setTimeout(() => { wheel.style.transition = 'transform 3s cubic-bezier(0.25, 0.1, 0.25, 1)'; }, 50);
+            await pause(3000);
+            isSpinning = false;
+            wheel.style.transition = 'none';
+            wheel.style.transform = `rotate(${360 - (res.index * segmentAngle)}deg)`;
+            setTimeout(() => { wheel.style.transition = 'transform 3s cubic-bezier(0.25, 0.1, 0.25, 1)'; }, 50);
 
-                // Analyse gain
-                let win = 0;
-                let isRed = redNumbers.includes(winningNumber);
-                let colorIcon = winningNumber === 0 ? '🟢' : (isRed ? '🔴' : '⚫');
-
-                if (betType === 'red' && isRed) win = betAmount * 2;
-                else if (betType === 'black' && !isRed && winningNumber !== 0) win = betAmount * 2;
-                else if (betType === 'green' && winningNumber === 0) win = betAmount * 14; // Bonus pirate
-                else if (betType === 'number' && winningNumber === specificNumber) win = betAmount * 36;
-
-                if (win > 0) {
-                    wallet += win;
-                    rouletteResult.innerHTML = `${colorIcon} ${winningNumber} : GAGNÉ ! (+${win})`;
-                    createConfetti();
-                } else {
-                    rouletteResult.innerHTML = `${colorIcon} ${winningNumber} : Perdu...`;
-                }
-
-                updateGlobalWallet();
-                saveWalletToDB();
-                
-            }, 3000);
+            const colorIcon = res.color === 'green' ? '🟢' : (res.color === 'red' ? '🔴' : '⚫');
+            if (res.win > 0) {
+                rouletteResult.innerText = `${colorIcon} ${res.number} : GAGNÉ ! (+${res.win})`;
+                createConfetti();
+            } else {
+                rouletteResult.innerText = `${colorIcon} ${res.number} : Perdu...`;
+            }
+            wallet = res.wallet;
+            updateGlobalWallet();
         }
 
         // ==========================================
-        // --- LOGIQUE BLACKJACK PIRATE (Existante) ---
+        // --- LOGIQUE BLACKJACK PIRATE ---
         // ==========================================
-        let deck = [], dealerHand = [], hand1 = [], hand2 = [];
-        let isSplitMode = false, currentHandIndex = 1; 
-        let currentBet = 0, gameOver = true;
-        const suits = ['♠', '♥', '♦', '♣'];
-        const values = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-
         // UI Elements Blackjack
         const dealerCardsDiv = document.getElementById('dealer-cards');
         const dealerScoreDiv = document.getElementById('dealer-score');
@@ -666,24 +652,13 @@
         const btnStand = document.getElementById('btn-stand'), btnDouble = document.getElementById('btn-double');
         const btnSplit = document.getElementById('btn-split'), btnAllIn = document.getElementById('btn-allin');
 
-        function createDeck() {
-            deck = []; for (let s of suits) for (let v of values) deck.push({ suit: s, value: v });
-            for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-        }
-        function getCardValue(c) {
-            if (['J', 'Q', 'K'].includes(c.value)) return 10;
-            if (c.value === 'A') return 11;
-            return parseInt(c.value);
-        }
-        function calculateScore(hand) {
-            let score = 0, aces = 0;
-            for (let c of hand) { score += getCardValue(c); if (c.value === 'A') aces++; }
-            while (score > 21 && aces > 0) { score -= 10; aces--; }
-            return score;
-        }
+        // Ce qui est déjà affiché à l'écran, pour n'animer que les nouvelles cartes
+        let table = { dealer: 0, hands: [0, 0], split: false, active: 0 };
+        let occupe = false;
+
         function addCardToUI(c, container, hidden = false) {
             const div = document.createElement('div');
-            if (hidden) {
+            if (hidden || !c) {
                 div.className = 'playing-card'; div.style.background = '#8b4513'; div.style.color = '#d4af37'; div.innerText = '☠️'; div.id = 'hidden-card';
             } else {
                 div.className = 'playing-card ' + (['♥', '♦'].includes(c.suit) ? 'red-card' : '');
@@ -691,158 +666,166 @@
             }
             container.appendChild(div);
         }
-        function updateScores() {
-            playerScoreDiv.innerText = "Score: " + calculateScore(hand1);
-            if (isSplitMode) splitScoreDiv.innerText = "Score: " + calculateScore(hand2);
-            if (gameOver && currentHandIndex === 99) { 
-                dealerScoreDiv.innerText = "Score: " + calculateScore(dealerHand);
-                const hidden = document.getElementById('hidden-card');
-                if (hidden && dealerHand.length > 0) {
-                    hidden.remove(); const f = dealerHand[0];
-                    const div = document.createElement('div');
-                    div.className = 'playing-card ' + (['♥', '♦'].includes(f.suit) ? 'red-card' : '');
-                    div.innerText = f.value + f.suit; div.style.animation = "none";
-                    dealerCardsDiv.insertBefore(div, dealerCardsDiv.firstChild);
-                }
-            } else { dealerScoreDiv.innerText = "Score: ?"; }
-            updateGlobalWallet();
+
+        function scorePartiel(cartes) {
+            let total = 0, as = 0;
+            for (const c of cartes) {
+                if (!c) continue;
+                total += ['J', 'Q', 'K'].includes(c.value) ? 10 : (c.value === 'A' ? 11 : parseInt(c.value, 10));
+                if (c.value === 'A') as++;
+            }
+            while (total > 21 && as > 0) { total -= 10; as--; }
+            return total;
         }
-        function highlightActiveHand() {
+
+        function viderTable() {
+            dealerCardsDiv.innerHTML = ''; playerCardsDiv.innerHTML = ''; splitCardsDiv.innerHTML = '';
+            handArea2.style.display = 'none'; labelH1.innerText = "Ma Valentine"; handArea1.style.width = "100%";
+            handArea2.style.width = '';
+            playerScoreDiv.innerText = "Score: 0"; splitScoreDiv.innerText = "Score: 0"; dealerScoreDiv.innerText = "Score: ?";
+            table = { dealer: 0, hands: [0, 0], split: false, active: 0 };
+        }
+
+        function highlightActiveHand(g) {
             handArea1.classList.remove('active-hand'); handArea2.classList.remove('active-hand');
             ind1.style.display = 'none'; ind2.style.display = 'none';
-            if (gameOver) return;
-            if (currentHandIndex === 1) { handArea1.classList.add('active-hand'); ind1.style.display = 'block'; }
-            else if (currentHandIndex === 2) { handArea2.classList.add('active-hand'); ind2.style.display = 'block'; }
+            if (!g || g.finished) return;
+            if (g.active === 0) { handArea1.classList.add('active-hand'); ind1.style.display = 'block'; }
+            else { handArea2.classList.add('active-hand'); ind2.style.display = 'block'; }
         }
-        function toggleButtons(playing) {
-            btnDeal.disabled = playing; btnAllIn.disabled = playing; betInput.disabled = playing;
-            btnHit.disabled = !playing; btnStand.disabled = !playing; btnDouble.disabled = !playing;
-            if (!playing) btnSplit.disabled = true;
+
+        function setButtons(g) {
+            const enJeu = !!g && !g.finished;
+            btnDeal.disabled = enJeu || occupe; btnAllIn.disabled = enJeu || occupe; betInput.disabled = enJeu || occupe;
+            btnHit.disabled = !enJeu || occupe; btnStand.disabled = !enJeu || occupe;
+            btnDouble.disabled = !enJeu || occupe || !g.canDouble;
+            btnSplit.disabled = !enJeu || occupe || !g.canSplit;
+        }
+
+        function majScores(g) {
+            playerScoreDiv.innerText = "Score: " + scorePartiel(g.hands[0].cards.slice(0, table.hands[0]));
+            if (g.split) splitScoreDiv.innerText = "Score: " + scorePartiel(g.hands[1].cards.slice(0, table.hands[1]));
+        }
+
+        // Affiche l'état renvoyé par le serveur, en animant seulement ce qui est nouveau
+        async function afficherPartie(g, { nouvelle = false, reprise = false } = {}) {
+            const delai = reprise ? 0 : 300;
+            partieEnCours = !g.finished;
+
+            if (nouvelle || reprise) {
+                viderTable();
+                if (reprise && g.split) {
+                    table.split = true; handArea2.style.display = 'flex'; labelH1.innerText = "Main 1";
+                    if (window.innerWidth <= 768) { handArea1.style.width = "48%"; handArea2.style.width = "48%"; }
+                }
+                // Distribution dans l'ordre classique : joueur, croupier (cachée), joueur, croupier
+                const premiere = reprise ? g.hands[0].cards : g.hands[0].cards.slice(0, 2);
+                await pause(delai); addCardToUI(premiere[0], playerCardsDiv); table.hands[0] = 1; majScores(g);
+                await pause(delai); addCardToUI(null, dealerCardsDiv, true); table.dealer = 1;
+                await pause(delai); addCardToUI(premiere[1], playerCardsDiv); table.hands[0] = 2; majScores(g);
+                await pause(delai); addCardToUI(g.dealer.cards[1], dealerCardsDiv); table.dealer = 2;
+                if (reprise && g.split) {
+                    g.hands[1].cards.forEach(c => addCardToUI(c, splitCardsDiv));
+                    table.hands[1] = g.hands[1].cards.length;
+                }
+            }
+
+            // Séparation : chaque main repart de sa première carte
+            if (g.split && !table.split) {
+                table.split = true;
+                handArea2.style.display = 'flex'; labelH1.innerText = "Main 1";
+                if (window.innerWidth <= 768) { handArea1.style.width = "48%"; handArea2.style.width = "48%"; }
+                playerCardsDiv.innerHTML = ''; splitCardsDiv.innerHTML = '';
+                addCardToUI(g.hands[0].cards[0], playerCardsDiv); addCardToUI(g.hands[1].cards[0], splitCardsDiv);
+                table.hands = [1, 1];
+                majScores(g);
+            }
+
+            // Nouvelles cartes du joueur
+            for (let i = 0; i < g.hands.length; i++) {
+                const conteneur = i === 0 ? playerCardsDiv : splitCardsDiv;
+                while (table.hands[i] < g.hands[i].cards.length) {
+                    await pause(delai);
+                    addCardToUI(g.hands[i].cards[table.hands[i]], conteneur);
+                    table.hands[i]++;
+                    majScores(g);
+                }
+            }
+            majScores(g);
+
+            if (g.split && g.active !== table.active && !g.finished) msgPirate.innerText = "Passage à la Main 2...";
+            table.active = g.active;
+            highlightActiveHand(g);
+
+            if (!g.finished) { dealerScoreDiv.innerText = "Score: ?"; return; }
+
+            // Fin de partie : le croupier retourne sa carte puis tire jusqu'à 17
+            const cachee = document.getElementById('hidden-card');
+            if (cachee) {
+                const vraie = g.dealer.cards[0];
+                cachee.removeAttribute('id'); cachee.style.background = ''; cachee.style.color = '';
+                cachee.className = 'playing-card ' + (['♥', '♦'].includes(vraie.suit) ? 'red-card' : '');
+                cachee.innerText = vraie.value + vraie.suit; cachee.style.animation = "none";
+            }
+            dealerScoreDiv.innerText = "Score: " + scorePartiel(g.dealer.cards.slice(0, table.dealer));
+            while (table.dealer < g.dealer.cards.length) {
+                await pause(reprise ? 0 : 800);
+                addCardToUI(g.dealer.cards[table.dealer], dealerCardsDiv);
+                table.dealer++;
+                dealerScoreDiv.innerText = "Score: " + scorePartiel(g.dealer.cards.slice(0, table.dealer));
+            }
+
+            const toutSaute = g.hands.every(h => h.result === 'bust');
+            if (toutSaute) msgPirate.innerText = g.split ? "Les deux mains ont sauté ! ☠️" : "Tu as sauté ! ☠️";
+            else if (g.totalWin > g.totalBet) { msgPirate.innerText = "Victoire ! Bien joué ! 💰"; createConfetti(); }
+            else if (g.totalWin > 0) msgPirate.innerText = "Pas mal !";
+            else msgPirate.innerText = "Perdu... ☠️";
+        }
+
+        // Envoie une action au serveur puis affiche le résultat
+        async function jouer(action, data = {}, options = {}) {
+            if (occupe) return;
+            occupe = true;
+            btnHit.disabled = btnStand.disabled = btnDouble.disabled = btnSplit.disabled = true;
+            btnDeal.disabled = btnAllIn.disabled = true;
+
+            const res = await apiCall(action, data);
+            if (!res.success) {
+                occupe = false;
+                msgPirate.innerText = res.message || "Erreur, réessaie.";
+                if (res.status === 401) msgPirate.innerText += " (recharge la page)";
+                const etat = await apiCall('bj_state');
+                const g = etat.success ? etat.game : null;
+                partieEnCours = !!g && !g.finished;
+                setButtons(g);
+                return;
+            }
+
+            const g = res.game;
+            // Le trésor affiche tout de suite les mises retirées ; les gains arrivent après la révélation
+            updateGlobalWallet(g && g.finished ? res.wallet - g.totalWin : res.wallet);
+            await afficherPartie(g, options);
+            wallet = res.wallet;
+            occupe = false;
+            updateGlobalWallet();
+            setButtons(g);
         }
 
         btnAllIn.addEventListener('click', () => { betInput.value = wallet; });
 
         btnDeal.addEventListener('click', () => {
-            const bet = parseInt(betInput.value);
+            const bet = parseInt(betInput.value, 10);
             if (isNaN(bet) || bet <= 0) { msgPirate.innerText = "Mise une vraie somme !"; return; }
             if (bet > wallet) { msgPirate.innerText = "Pas assez d'or !"; return; }
-            
-            currentBet = bet; wallet -= currentBet; gameOver = false;
-            isSplitMode = false; currentHandIndex = 1;
-            hand1 = []; hand2 = []; dealerHand = []; createDeck();
-            
-            dealerCardsDiv.innerHTML = ''; playerCardsDiv.innerHTML = ''; splitCardsDiv.innerHTML = '';
-            handArea2.style.display = 'none'; labelH1.innerText = "Ma Valentine"; handArea1.style.width = "100%"; 
-
-            toggleButtons(true); updateGlobalWallet(); msgPirate.innerText = "Distribution..."; highlightActiveHand();
-
-            setTimeout(() => { const c = deck.pop(); hand1.push(c); addCardToUI(c, playerCardsDiv); updateScores(); }, 300);
-            setTimeout(() => { const c = deck.pop(); dealerHand.push(c); addCardToUI(c, dealerCardsDiv, true); updateScores(); }, 600);
-            setTimeout(() => { const c = deck.pop(); hand1.push(c); addCardToUI(c, playerCardsDiv); updateScores(); }, 900);
-            setTimeout(() => { 
-                const c = deck.pop(); dealerHand.push(c); addCardToUI(c, dealerCardsDiv); updateScores(); 
-                msgPirate.innerText = "À toi de jouer !";
-                if (hand1.length === 2 && getCardValue(hand1[0]) === getCardValue(hand1[1]) && wallet >= currentBet) btnSplit.disabled = false;
-                if (calculateScore(hand1) === 21) handleBlackjack();
-            }, 1200);
+            msgPirate.innerText = "Distribution...";
+            jouer('bj_deal', { bet }, { nouvelle: true }).then(() => {
+                if (partieEnCours) msgPirate.innerText = "À toi de jouer !";
+            });
         });
-
-        btnSplit.addEventListener('click', () => {
-            if (gameOver || wallet < currentBet) return;
-            wallet -= currentBet; updateGlobalWallet();
-            isSplitMode = true; btnSplit.disabled = true; 
-            handArea2.style.display = 'flex'; labelH1.innerText = "Main 1";
-            if(window.innerWidth <= 768) { handArea1.style.width = "48%"; handArea2.style.width = "48%"; }
-            
-            const splitCard = hand1.pop(); hand2.push(splitCard);
-            playerCardsDiv.innerHTML = ''; splitCardsDiv.innerHTML = '';
-            addCardToUI(hand1[0], playerCardsDiv); addCardToUI(hand2[0], splitCardsDiv);
-            
-            setTimeout(() => { const c1 = deck.pop(); hand1.push(c1); addCardToUI(c1, playerCardsDiv); updateScores(); }, 300);
-            setTimeout(() => { const c2 = deck.pop(); hand2.push(c2); addCardToUI(c2, splitCardsDiv); updateScores(); highlightActiveHand(); }, 600);
-        });
-
-        function handleBlackjack() { if(!isSplitMode && calculateScore(hand1) === 21) endRound(); }
-
-        btnHit.addEventListener('click', () => {
-            if (gameOver) return;
-            btnDouble.disabled = true; btnSplit.disabled = true;
-            const c = deck.pop();
-            if (currentHandIndex === 1) {
-                hand1.push(c); addCardToUI(c, playerCardsDiv);
-                if (calculateScore(hand1) > 21) { msgPirate.innerText = isSplitMode ? "Main 1 a sauté !" : "Tu as sauté !"; nextHandOrFinish(); }
-            } else {
-                hand2.push(c); addCardToUI(c, splitCardsDiv);
-                if (calculateScore(hand2) > 21) { msgPirate.innerText = "Main 2 a sauté !"; nextHandOrFinish(); }
-            }
-            updateScores();
-        });
-
-        btnDouble.addEventListener('click', () => {
-            if (gameOver || wallet < currentBet) return;
-            wallet -= currentBet; updateGlobalWallet();
-            const c = deck.pop();
-            if (currentHandIndex === 1) { hand1.push(c); addCardToUI(c, playerCardsDiv); }
-            else { hand2.push(c); addCardToUI(c, splitCardsDiv); }
-            updateScores(); setTimeout(nextHandOrFinish, 500);
-        });
-
-        btnStand.addEventListener('click', () => { if (!gameOver) nextHandOrFinish(); });
-
-        function nextHandOrFinish() {
-            if (isSplitMode && currentHandIndex === 1) {
-                currentHandIndex = 2; msgPirate.innerText = "Passage à la Main 2...";
-                highlightActiveHand(); btnDouble.disabled = false;
-            } else { endRound(); }
-        }
-
-        function endRound() {
-            gameOver = true; currentHandIndex = 99; toggleButtons(false); highlightActiveHand();
-            let h1Bust = calculateScore(hand1) > 21;
-            let h2Bust = isSplitMode ? (calculateScore(hand2) > 21) : true;
-            if (h1Bust && (!isSplitMode || h2Bust)) { updateScores(); resolveGame(); }
-            else { revealAndPlayDealer(); }
-        }
-
-        function revealAndPlayDealer() {
-            updateScores();
-            let dScore = calculateScore(dealerHand);
-            const dealerPlay = setInterval(() => {
-                if (dScore < 17) {
-                    const c = deck.pop(); dealerHand.push(c); addCardToUI(c, dealerCardsDiv);
-                    dScore = calculateScore(dealerHand); dealerScoreDiv.innerText = "Score: " + dScore;
-                } else { clearInterval(dealerPlay); resolveGame(); }
-            }, 800);
-        }
-
-        function resolveGame() {
-            let dScore = calculateScore(dealerHand);
-            let totalWin = 0;
-            let s1 = calculateScore(hand1);
-            totalWin += getResult(s1, dScore);
-            if (isSplitMode) {
-                let s2 = calculateScore(hand2);
-                totalWin += getResult(s2, dScore);
-            }
-            
-            if (totalWin > currentBet && (!isSplitMode || totalWin > currentBet * 2)) msgPirate.innerText = "Victoire ! Bien joué ! 💰";
-            else if (totalWin > 0) msgPirate.innerText = "Pas mal !";
-            else msgPirate.innerText = "Perdu... ☠️";
-
-            wallet += totalWin;
-            updateGlobalWallet();
-            
-            // SAUVEGARDE EN BASE DE DONNÉES
-            saveWalletToDB();
-        }
-
-        function getResult(pScore, dScore) {
-            if (pScore > 21) return 0;
-            if (dScore > 21) return currentBet * 2;
-            if (pScore > dScore) return currentBet * 2;
-            if (pScore === dScore) return currentBet;
-            return 0;
-        }
+        btnHit.addEventListener('click', () => jouer('bj_hit'));
+        btnStand.addEventListener('click', () => jouer('bj_stand'));
+        btnDouble.addEventListener('click', () => jouer('bj_double'));
+        btnSplit.addEventListener('click', () => jouer('bj_split'));
     </script>
 </body>
 </html>
